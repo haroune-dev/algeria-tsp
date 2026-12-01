@@ -539,7 +539,7 @@ body {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     flex: 0 0 auto;
 }
@@ -1456,6 +1456,10 @@ body {
         grid-template-columns: 1fr 1fr;
     }
 
+    .stats-grid .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
     .stat-value {
         font-size: 16px;
     }
@@ -1483,6 +1487,10 @@ body {
 @media (max-width: 480px) {
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+
+    .stats-grid .stat-card:last-child {
+        grid-column: auto;
     }
 
     .route-pane .route-graph {

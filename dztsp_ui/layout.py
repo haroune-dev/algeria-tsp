@@ -459,21 +459,11 @@ def _stage_toolbar() -> html.Div:
 def stat_cards(view: DashboardView) -> list[html.Div]:
     """Render the live statistics row from a dashboard view."""
     evaluations = f"{view.evaluations:,}" if view.evaluations else "0"
-    current_distance = (
-        f"{view.current_distance:,.1f} km"
-        if view.current_distance is not None
-        else "—"
-    )
     elapsed = f"{view.elapsed_seconds:.2f} s"
     progress_text, progress_fraction = _progress_text(view)
 
     cards = [
         _stat_card("Evaluations", evaluations, "Real algorithm evaluations"),
-        _stat_card(
-            "Current route",
-            current_distance,
-            "Latest route the algorithm evaluated",
-        ),
         _stat_card("Elapsed", elapsed, "Wall-clock execution time"),
         _stat_card(
             "Progress",

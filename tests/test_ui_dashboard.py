@@ -164,16 +164,9 @@ def test_render_includes_the_route_order_panel():
     )
 
 
-def test_stats_row_omits_the_best_so_far_card():
+def test_stats_row_has_only_the_global_metrics():
     controller = DashboardController(CITIES, MATRIX)
     cards = stat_cards(controller.view())
     labels = [card.children[0].children for card in cards]
-    metas = [card.children[2].children for card in cards]
 
-    assert labels == [
-        "Evaluations",
-        "Current route",
-        "Elapsed",
-        "Progress",
-    ]
-    assert metas[1] == "Latest route the algorithm evaluated"
+    assert labels == ["Evaluations", "Elapsed", "Progress"]
