@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dztsp import load_cities, build_distance_matrix
+from dztsp import load_cities, build_distance_matrix, expand_route
 from dztsp_ui.algorithms import SPECS_BY_KEY
-from dztsp_ui.dashboard import create_app
-from dztsp_ui.layout import parameter_control
+from dztsp_ui.controller import DashboardController
+from dztsp_ui.dashboard import _pane_style, _render, create_app
+from dztsp_ui.layout import parameter_control, route_order_panel
 
 CITIES = load_cities()
 MATRIX = build_distance_matrix(CITIES)
@@ -49,6 +50,7 @@ def test_layout_contains_route_and_convergence_graphs():
     collect(app.layout)
     assert "route-graph" in ids
     assert "convergence-graph" in ids
+    assert "route-order" in ids
     assert "tick-interval" in ids
     assert "session-id" in ids
 
@@ -82,3 +84,81 @@ def test_float_parameter_inputs_accept_any_decimal_value():
                 assert input_component.min == parameter.minimum
                 assert input_component.max == parameter.maximum
                 assert input_component.className == "text-input"
+
+
+def _walk_components(node):
+    yield node
+    children = getattr(node, "children", None)
+    if isinstance(children, (list, tuple)):
+        for child in children:
+            yield from _walk_components(child)
+    elif children is not None:
+        yield from _walk_components(children)
+
+
+def _components_with_class(root, class_name):
+    matches = []
+    for component in _walk_components(root):
+        classes = getattr(component, "className", None)
+        if isinstance(classes, str) and class_name in classes.split():
+            matches.append(component)
+    return matches
+
+
+def test_route_order_panel_wraps_the_best_route_without_visit_numbers():
+    route = tuple(
+        reversed([city.id for city in CITIES if city.name != "Algiers"])
+    )
+    panel = route_order_panel(route, CITIES, best_distance=1234.5)
+
+    chain = _components_with_class(panel, "route-order-chain")
+    assert len(chain) == 1
+    assert chain[0].dir == "ltr"
+
+    expected = [city.name for city in expand_route(route, CITIES)]
+    city_names = _components_with_class(chain[0], "route-order-city")
+    assert [city.children for city in city_names] == expected
+    assert not any(
+        any(character.isdigit() for character in str(city.children))
+        for city in city_names
+    )
+
+    arrows = _components_with_class(chain[0], "route-order-arrow")
+    assert len(arrows) == len(expected) - 1
+    assert all(arrow.children == "→" for arrow in arrows)
+
+    endpoints = _components_with_class(chain[0], "route-order-endpoint")
+    assert [endpoint.children for endpoint in endpoints] == [
+        "Algiers",
+        "Algiers",
+    ]
+
+    distance = _components_with_class(panel, "route-order-distance")
+    assert distance[0].children == "1,234.5 km"
+
+
+def test_route_order_panel_has_an_idle_placeholder():
+    panel = route_order_panel(None, CITIES)
+
+    assert len(_components_with_class(panel, "route-order-empty")) == 1
+    assert not _components_with_class(panel, "route-order-chain")
+    distance = _components_with_class(panel, "route-order-distance")
+    assert distance[0].children == "—"
+
+
+def test_active_tab_pane_does_not_override_its_layout():
+    # The route pane is a CSS grid on desktop and a flex column on tablets.
+    # Tab switching must not leave an inline display:block behind.
+    assert _pane_style("route", "route") == {}
+    assert _pane_style("route", "convergence") == {"display": "none"}
+    assert _pane_style("summary", "route") == {"display": "none"}
+
+
+def test_render_includes_the_route_order_panel():
+    controller = DashboardController(CITIES, MATRIX)
+    rendered = _render(controller, list(CITIES))
+
+    assert any(
+        getattr(component, "className", "") == "route-order-panel"
+        for component in rendered
+    )

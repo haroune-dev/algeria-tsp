@@ -712,6 +712,117 @@ body {
     height: 100% !important;
 }
 
+/* Live best-route chain beside the map. The map keeps its natural equal-km
+   aspect ratio; this column uses the surplus width on wide screens instead of
+   leaving it empty. */
+.route-pane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 272px;
+    height: 100%;
+    min-height: 0;
+}
+
+.route-pane .route-graph {
+    min-width: 0;
+    min-height: 0;
+}
+
+.route-order-slot {
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+    background: linear-gradient(180deg, #fbfdff 0%, var(--surface-2) 100%);
+}
+
+.route-order-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    min-height: 0;
+    padding: 18px 18px 20px;
+    overflow-y: auto;
+}
+
+.route-order-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.route-order-title {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.route-order-distance {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.route-order-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    row-gap: 3px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.route-order-leg {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.route-order-city {
+    color: var(--text);
+}
+
+.route-order-endpoint {
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+.route-order-arrow {
+    color: var(--text-subtle);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.route-order-empty {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.route-order-note {
+    margin: auto 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    color: var(--text-subtle);
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+
 /* Plotly text follows the same typographic system as the interface. */
 .js-plotly-plot .plotly .main-svg text {
     font-family: var(--font) !important;
@@ -1204,6 +1315,18 @@ body {
         padding: 0 9px;
         font-size: 11px;
     }
+
+    .route-pane {
+        grid-template-columns: minmax(0, 1fr) 240px;
+    }
+
+    .route-order-panel {
+        padding: 14px;
+    }
+
+    .route-order-chain {
+        font-size: 12.5px;
+    }
 }
 
 @media (max-width: 1220px) {
@@ -1231,6 +1354,49 @@ body {
     .stage {
         height: calc(100vh - 260px);
         min-height: 480px;
+    }
+}
+
+/* Below this width the route chain moves under the map instead of squeezing
+   the plot into a narrow column. The stage grows with its content so nothing
+   is clipped on tablets. */
+@media (max-width: 900px) {
+    .stage {
+        height: auto;
+        min-height: 0;
+    }
+
+    .route-pane {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .route-pane .route-graph {
+        flex: 0 0 auto;
+        height: 360px !important;
+    }
+
+    .route-order-slot {
+        flex: 0 0 auto;
+        height: auto;
+        border-top: 1px solid var(--border);
+        border-left: none;
+    }
+
+    .route-order-panel {
+        height: auto;
+        max-height: 240px;
+        padding: 14px 16px;
+    }
+
+    .route-order-note {
+        display: none;
+    }
+
+    /* Focus mode is a fixed viewport; reserve the panel's height explicitly. */
+    .app-shell.focus-mode .route-pane .route-graph {
+        height: calc(100vh - 180px) !important;
+        min-height: 240px;
     }
 }
 
@@ -1321,6 +1487,18 @@ body {
 @media (max-width: 480px) {
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+
+    .route-pane .route-graph {
+        height: 320px !important;
+    }
+
+    .route-order-panel {
+        padding: 12px;
+    }
+
+    .route-order-chain {
+        font-size: 12px;
     }
 }
 

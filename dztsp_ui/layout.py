@@ -63,7 +63,7 @@ def build_layout(
                                         children=[
                                             html.Div(
                                                 id="pane-route",
-                                                className="stage-pane",
+                                                className="stage-pane route-pane",
                                                 children=[
                                                     dcc.Graph(
                                                         id="route-graph",
@@ -82,7 +82,23 @@ def build_layout(
                                                         },
                                                         className="route-graph",
                                                         style={"height": "100%"},
-                                                    )
+                                                    ),
+                                                    html.Div(
+                                                        id="route-order",
+                                                        className=(
+                                                            "route-order-slot"
+                                                        ),
+                                                        children=route_order_panel(
+                                                            _best_route_from_view(
+                                                                initial_view
+                                                            ),
+                                                            cities,
+                                                            best_distance=(
+                                                                initial_view
+                                                                .best_distance
+                                                            ),
+                                                        ),
+                                                    ),
                                                 ],
                                             ),
                                             html.Div(
@@ -513,6 +529,95 @@ def _progress_text(view: DashboardView) -> tuple[str, float | None]:
         return f"{view.progress_fraction * 100:.0f}%", view.progress_fraction
 
     return f"{view.playhead} / {view.frame_count}", None
+
+
+def _best_route_from_view(view: DashboardView) -> tuple[int, ...] | None:
+    """Return the tour the route panel should show for *view*."""
+    if view.status is UiStatus.COMPLETED and view.result is not None:
+        return view.result.best_route
+    if view.progress is not None:
+        return view.progress.best_route
+    return None
+
+
+def route_order_panel(
+    route: Sequence[int] | None,
+    cities: Sequence[City],
+    *,
+    best_distance: float | None = None,
+) -> html.Div:
+    """Render the best route as a wrapping chain of city names.
+
+    The chain is display-only and uses the same route tuple as the map. It
+    deliberately has no visit numbers: the map already labels every stop, and
+    the panel is meant to read like a sentence. The browser wraps between legs
+    when space runs out, so the panel never needs horizontal scrolling.
+    """
+    distance = (
+        f"{best_distance:,.1f} km" if best_distance is not None else "—"
+    )
+
+    if route is None:
+        body = html.P(
+            "Start a run to see the best tour order here.",
+            className="route-order-empty",
+        )
+    else:
+        names = _route_names(route, cities)
+        body = html.Div(
+            className="route-order-chain",
+            dir="ltr",
+            **{"aria-label": "Best route: " + ", ".join(names)},
+            children=_route_legs(names),
+        )
+
+    return html.Div(
+        className="route-order-panel",
+        children=[
+            html.Div(
+                className="route-order-heading",
+                children=[
+                    html.Span("Best route", className="route-order-title"),
+                    html.Span(distance, className="route-order-distance"),
+                ],
+            ),
+            body,
+            html.P(
+                "Algiers is fixed at the start and end of every tour.",
+                className="route-order-note",
+            ),
+        ],
+    )
+
+
+def _route_legs(names: Sequence[str]) -> list[html.Span]:
+    """Build wrapping ``city →`` legs, marking Algiers at both ends."""
+    last_index = len(names) - 1
+    legs: list[html.Span] = []
+
+    for index, name in enumerate(names):
+        classes = "route-order-city"
+        if index in (0, last_index):
+            classes += " route-order-endpoint"
+
+        if index == last_index:
+            legs.append(html.Span(name, className=classes))
+        else:
+            legs.append(
+                html.Span(
+                    className="route-order-leg",
+                    children=[
+                        html.Span(name, className=classes),
+                        html.Span(
+                            "→",
+                            className="route-order-arrow",
+                            **{"aria-hidden": "true"},
+                        ),
+                    ],
+                )
+            )
+
+    return legs
 
 
 def summary_placeholder() -> html.Div:

@@ -17,6 +17,7 @@ from .controller import DashboardController, UiStatus
 from .figures import convergence_patch, route_patch
 from .layout import (
     build_layout,
+    route_order_panel,
     stat_cards,
     summary_panel,
 )
@@ -162,7 +163,10 @@ def _register_callbacks(
         }.get(callback_context.triggered_id, "route")
 
         def pane(name: str) -> dict[str, str]:
-            return {"display": "block" if name == active else "none"}
+            # An active pane must not force a display mode: the route pane uses
+            # CSS grid on wide screens and a flex column on tablets. Writing
+            # display:block here would override both.
+            return _pane_style(active, name)
 
         def tab_class(name: str) -> str:
             return "tab-button tab-active" if name == active else "tab-button"
@@ -208,6 +212,7 @@ def _register_callbacks(
         Output("algorithm-select", "disabled"),
         Output("algorithm-picker", "className"),
         Output("tick-interval", "disabled"),
+        Output("route-order", "children"),
         Input("run-button", "n_clicks"),
         Input("pause-button", "n_clicks"),
         Input("resume-button", "n_clicks"),
@@ -263,6 +268,12 @@ def _register_callbacks(
                 selected_algorithm, seed_mode, parameter_values
             )
             try:
+                # The UI can show a speed that the server never received if a
+                # value did not change (for example after reloading a page
+                # while another page had switched to Instant). Re-apply the
+                # visible speed when Run is pressed so playback always honors
+                # the setting the user sees.
+                controller.set_speed(speed_value)
                 controller.start_run(selected_algorithm, raw_values)
             except (ValueError, RuntimeError) as error:
                 return _render(controller, cities, alert=str(error))
@@ -350,6 +361,16 @@ def _group_style(selected_key: str, group_key: str) -> dict[str, str]:
     return {"display": "block" if selected_key == group_key else "none"}
 
 
+def _pane_style(active: str, pane: str) -> dict[str, str]:
+    """Return the inline style for a tab pane.
+
+    The active pane deliberately gets no display property: the route pane has
+    its own responsive grid/flex layout, and an inline ``display:block`` would
+    override it after the first tab switch.
+    """
+    return {} if active == pane else {"display": "none"}
+
+
 def _render(
     controller: DashboardController,
     cities: list[City],
@@ -389,6 +410,11 @@ def _render(
 
     summary = summary_panel(view, cities)
     stats = stat_cards(view)
+    route_order = route_order_panel(
+        primary_route,
+        cities,
+        best_distance=best_distance,
+    )
 
     active = status in (UiStatus.RUNNING, UiStatus.PAUSED)
     return (
@@ -405,4 +431,5 @@ def _render(
         active,
         "algorithm-select is-disabled" if active else "algorithm-select",
         status is not UiStatus.RUNNING,
+        route_order,
     )
