@@ -1,0 +1,1336 @@
+/* Bundled text faces: IBM Plex Sans / IBM Plex Mono (SIL OFL 1.1). */
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 500;
+    src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 600;
+    src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url("fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 400;
+    src: url("fonts/ibm-plex-sans-latin-400-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 500;
+    src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+        U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    --bg: #eef3f9;
+    --bg-soft: #f7f9fc;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #dde5ef;
+    --text: #0f172a;
+    --text-muted: #52617a;
+    --text-subtle: #616e82;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --accent-soft: #e8f0fe;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --radius-lg: 8px;
+    --radius-md: 8px;
+    --radius-sm: 6px;
+    --font: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system,
+        "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular",
+        "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", monospace;
+    --header-height: 84px;
+    --control-height: 38px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.app-shell {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 14px 18px 16px;
+    max-width: 1920px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header                                                              */
+/* ------------------------------------------------------------------ */
+
+.app-header {
+    position: relative;
+    z-index: 70;
+    min-height: var(--header-height);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    column-gap: 16px;
+    row-gap: 10px;
+    padding: 10px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    flex: 0 0 auto;
+}
+
+.header-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    min-width: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0;
+    line-height: 1;
+    background: var(--accent);
+}
+
+.brand-text h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.brand-text p {
+    margin: 2px 0 0;
+    color: var(--text-subtle);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.header-field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.header-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+}
+
+/* Algorithm picker: hover/focus reveal list, site palette ------------------ */
+
+.algorithm-select {
+    position: relative;
+    width: 196px;
+    min-width: 180px;
+    /* The visual gap between the chip and the list lives inside the picker, so
+       the pointer stays in the picker while it travels down to an option.
+       Without it the gap is dead space: :hover drops there and the list closes
+       mid-move. */
+    padding-bottom: 4px;
+    cursor: pointer;
+    color: var(--text);
+}
+
+.algorithm-selected {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: var(--control-height);
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.algorithm-select:hover .algorithm-selected {
+    border-color: #b9c7db;
+}
+
+.algorithm-select:focus-within .algorithm-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.algorithm-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.algorithm-arrow {
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+    background-color: currentColor;
+    color: var(--text-muted);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z'/%3E%3C/svg%3E") center / contain no-repeat;
+    transform: rotate(-90deg);
+    transition: transform 240ms ease, color 160ms ease;
+}
+
+.algorithm-select:hover .algorithm-arrow,
+.algorithm-select:focus-within .algorithm-arrow {
+    transform: rotate(0deg);
+    color: var(--text);
+}
+
+.algorithm-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.algorithm-select:hover .algorithm-options,
+.algorithm-select:focus-within .algorithm-options {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* A choice was just made: keep the list shut while the pointer or focus
+   is still inside the picker (see assets/algorithm-picker.js). */
+.algorithm-select[data-closed] .algorithm-options {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+}
+
+.algorithm-select[data-closed] .algorithm-arrow {
+    transform: rotate(-90deg);
+    color: var(--text-muted);
+}
+
+.algorithm-options .dash-options-list-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.algorithm-options .dash-options-list-option:hover {
+    background: var(--surface-2);
+}
+
+/* The design hides the current choice from the list; the chip shows it. */
+.algorithm-options .dash-options-list-option.selected {
+    display: none;
+}
+
+.algorithm-options .dash-options-list-option-wrapper {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.algorithm-options .algorithm-option {
+    display: block;
+    width: 100%;
+}
+
+.algorithm-options .dash-options-list-option:has(.algorithm-input:focus-visible) {
+    background: var(--surface-2);
+    outline: 2px solid rgba(37, 99, 235, 0.4);
+    outline-offset: -2px;
+}
+
+.algorithm-select.is-disabled {
+    cursor: not-allowed;
+}
+
+.algorithm-select.is-disabled .algorithm-selected {
+    background: var(--surface-2);
+    color: #8d9aab;
+}
+
+.algorithm-select.is-disabled .algorithm-arrow {
+    color: #8d9aab;
+}
+
+.algorithm-select.is-disabled .algorithm-options {
+    display: none;
+}
+
+.transport-cluster {
+    display: flex;
+    align-items: stretch;
+    height: var(--control-height);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+}
+
+.transport-button {
+    height: 100%;
+    padding: 0 14px;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.transport-button:last-child {
+    border-right: 0;
+}
+
+.transport-button:hover:not(:disabled) {
+    background: var(--surface-2);
+}
+
+.transport-button:disabled {
+    background: var(--surface);
+    color: #8d9aab;
+    cursor: not-allowed;
+}
+
+.transport-primary {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.transport-primary:hover:not(:disabled) {
+    background: var(--accent-dark);
+}
+
+.transport-primary:disabled {
+    background: var(--accent-soft);
+    color: #6b7c94;
+}
+
+.transport-danger {
+    color: var(--danger);
+}
+
+.transport-danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+}
+
+.speed-field {
+    min-width: 0;
+}
+
+#speed-select.speed-selector-inline {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    height: var(--control-height);
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+
+#speed-select .dash-options-list-option {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#speed-select .speed-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+#speed-select .speed-label {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    user-select: none;
+    transition: color 120ms ease;
+}
+
+#speed-select .dash-options-list-option:hover .speed-label {
+    color: var(--text);
+}
+
+#speed-select .dash-options-list-option.selected {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.22);
+}
+
+#speed-select .dash-options-list-option.selected .speed-label {
+    color: var(--accent-dark);
+}
+
+#speed-select .dash-options-list-option:has(.speed-input:focus-visible) {
+    outline: 2px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 1px;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Main / stage                                                        */
+/* ------------------------------------------------------------------ */
+
+.dashboard {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.visual-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.stat-value {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.2;
+    color: var(--text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The progress card shows state text ("Idle", "Gen 3 / 10"), not a measurement. */
+.stat-card:last-child .stat-value {
+    font-family: var(--font);
+    font-weight: 600;
+}
+
+.stat-meta {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.progress-track {
+    margin-top: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 120ms ease;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.stage-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 5px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.stage-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.tab-button {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.tab-button:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.tab-button.tab-active {
+    background: var(--accent-soft);
+    border-color: #c9d9fb;
+    color: var(--accent-dark);
+}
+
+.alert {
+    min-height: 0;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: #991b1b;
+    font-size: 12px;
+    display: none;
+}
+
+.alert:not(:empty) {
+    display: block;
+}
+
+.alert-inline {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.focus-button {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+
+.stage-content {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.stage-pane {
+    height: 100%;
+    min-height: 0;
+}
+
+.route-graph,
+.convergence-graph {
+    width: 100%;
+    height: 100% !important;
+}
+
+/* Plotly text follows the same typographic system as the interface. */
+.js-plotly-plot .plotly .main-svg text {
+    font-family: var(--font) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+.js-plotly-plot .plotly .xtick text,
+.js-plotly-plot .plotly .ytick text {
+    font-family: var(--font-mono) !important;
+    font-size: 10.5px !important;
+    fill: var(--text-muted) !important;
+}
+
+.js-plotly-plot .plotly .legendtext {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+}
+
+.js-plotly-plot .plotly .hovertext {
+    font-family: var(--font) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Keep Plotly's toolbar visually part of the light interface. */
+.js-plotly-plot .plotly .modebar-container,
+.js-plotly-plot .plotly .modebar,
+.js-plotly-plot .plotly .modebar-group {
+    background: transparent !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn {
+    border-radius: 4px;
+}
+
+.js-plotly-plot .plotly .modebar-btn:hover {
+    background: var(--accent-soft) !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn.active,
+.js-plotly-plot .plotly .modebar-btn.active:hover {
+    background: var(--accent-soft) !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn path {
+    fill: var(--text-muted) !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn:hover path,
+.js-plotly-plot .plotly .modebar-btn.active path {
+    fill: var(--accent) !important;
+}
+
+.summary-pane {
+    overflow-y: auto;
+    padding: 22px 26px;
+    background: var(--surface);
+}
+
+.summary-card {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.summary-card h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+.button {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.button:hover:not(:disabled) {
+    border-color: #b9c7db;
+    background: var(--surface-2);
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.button-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent-dark);
+}
+
+.button-primary:hover:not(:disabled) {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #ffffff;
+}
+
+.button-danger {
+    color: var(--danger);
+    border-color: #fecaca;
+    background: var(--danger-soft);
+}
+
+.button:focus-visible,
+.transport-button:focus-visible,
+.tab-button:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, 0.55);
+    outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Settings panel                                                      */
+/* ------------------------------------------------------------------ */
+
+.settings-panel {
+    flex: 0 0 340px;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.panel-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+}
+
+.panel-header p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.panel-note {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Randomness choice: two stacked options inside the settings panel. */
+.seed-mode-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+
+.seed-mode-selector .dash-options-list-option {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.seed-mode-selector .seed-mode-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.seed-mode-selector .seed-mode-label {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    user-select: none;
+    transition: color 120ms ease;
+}
+
+.seed-mode-selector .dash-options-list-option:hover .seed-mode-label {
+    color: var(--text);
+}
+
+.seed-mode-selector .dash-options-list-option.selected {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.22);
+}
+
+.seed-mode-selector .dash-options-list-option.selected .seed-mode-label {
+    color: var(--accent-dark);
+}
+
+.seed-mode-selector .dash-options-list-option:has(.seed-mode-input:focus-visible) {
+    outline: 2px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 1px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+}
+
+.text-input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.text-input input[type="number"],
+.text-input .dash-input-element[type="number"] {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.text-input .dash-input-stepper {
+    font-family: var(--font);
+    font-weight: 500;
+}
+
+/* Float parameters accept free-form decimals (step="any"), so Dash's
+   +/- steppers would fall back to incrementing by 1. Hide them there and
+   let the server validate the range with a precise message. */
+.parameter-float .dash-input-stepper {
+    display: none;
+}
+
+.text-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.field-help {
+    color: var(--text-subtle);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.parameters-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.parameter-group {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+}
+
+.parameter-group-title {
+    margin: 0 0 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+}
+
+.empty-parameters {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Summary                                                             */
+/* ------------------------------------------------------------------ */
+
+.summary-empty,
+.summary-error {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.summary-empty h2,
+.summary-error h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+}
+
+.summary-empty p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.summary-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.summary-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.summary-metric span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.summary-metric strong {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The first summary metric is the algorithm name, not a measurement. */
+.summary-metric:first-child strong {
+    font-family: var(--font);
+    font-weight: 600;
+}
+
+.summary-parameters,
+.route-summary {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.summary-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.summary-parameters p,
+.route-summary p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+
+.summary-note {
+    margin-top: 12px;
+    color: var(--text-subtle);
+    font-size: 12px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.error-text {
+    margin: 0;
+    padding: 10px;
+    background: var(--danger-soft);
+    color: #991b1b;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Focus mode                                                          */
+/* ------------------------------------------------------------------ */
+
+.app-shell.focus-mode {
+    max-width: none;
+    height: 100vh;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+}
+
+.app-shell.focus-mode .app-header,
+.app-shell.focus-mode .stats-grid,
+.app-shell.focus-mode .settings-panel {
+    display: none !important;
+}
+
+.app-shell.focus-mode .dashboard,
+.app-shell.focus-mode .visual-area {
+    gap: 0;
+    height: 100vh;
+}
+
+.app-shell.focus-mode .stage {
+    height: 100vh;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1500px) {
+    .brand-text p {
+        display: none;
+    }
+
+    .app-header {
+        gap: 14px;
+    }
+
+    .algorithm-selected {
+        width: 168px;
+    }
+
+    .algorithm-select {
+        width: 168px;
+        min-width: 150px;
+    }
+
+    .transport-button {
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    #speed-select .speed-label {
+        padding: 0 9px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 1220px) {
+    .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .settings-panel {
+        order: 2;
+        flex: 0 0 auto;
+        width: auto;
+        overflow: visible;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stage {
+        height: calc(100vh - 260px);
+        min-height: 480px;
+    }
+}
+
+@media (max-width: 760px) {
+    .app-shell {
+        padding: 10px;
+    }
+
+    .app-header {
+        column-gap: 10px;
+        row-gap: 10px;
+        padding: 10px 12px;
+    }
+
+    .header-main {
+        gap: 10px;
+    }
+
+    .algorithm-select,
+    .algorithm-selected {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .algorithm-field,
+    .playback-field,
+    .speed-field {
+        flex: 1 1 100%;
+    }
+
+    .transport-cluster {
+        width: 100%;
+    }
+
+    .transport-button {
+        flex: 1 1 auto;
+        padding: 0 8px;
+        font-size: 11.5px;
+    }
+
+    #speed-select.speed-selector-inline {
+        width: 100%;
+    }
+
+    #speed-select .dash-options-list-option {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+
+    #speed-select .speed-label {
+        width: 100%;
+        justify-content: center;
+        padding: 0 6px;
+    }
+
+    .settings-panel {
+        padding: 14px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stat-value {
+        font-size: 16px;
+    }
+
+    .stage {
+        height: auto;
+        min-height: 480px;
+    }
+
+    .stage-toolbar {
+        flex-wrap: wrap;
+        height: auto;
+    }
+
+    .alert-inline {
+        order: 4;
+        flex-basis: 100%;
+    }
+
+    .summary-pane {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

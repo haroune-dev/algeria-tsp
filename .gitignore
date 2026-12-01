@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.idea/
+.vscode/
+.DS_Store
+
+# Local tooling, browser-test captures, and temporary screenshots.
+.playwright-mcp/
+.cloud-attachments/
+.ccode/
+.freebuff/
+screenshots/
+*.log
