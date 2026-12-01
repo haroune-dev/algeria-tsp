@@ -6,7 +6,7 @@ from dztsp import load_cities, build_distance_matrix, expand_route
 from dztsp_ui.algorithms import SPECS_BY_KEY
 from dztsp_ui.controller import DashboardController
 from dztsp_ui.dashboard import _pane_style, _render, create_app
-from dztsp_ui.layout import parameter_control, route_order_panel
+from dztsp_ui.layout import parameter_control, route_order_panel, stat_cards
 
 CITIES = load_cities()
 MATRIX = build_distance_matrix(CITIES)
@@ -162,3 +162,18 @@ def test_render_includes_the_route_order_panel():
         getattr(component, "className", "") == "route-order-panel"
         for component in rendered
     )
+
+
+def test_stats_row_omits_the_best_so_far_card():
+    controller = DashboardController(CITIES, MATRIX)
+    cards = stat_cards(controller.view())
+    labels = [card.children[0].children for card in cards]
+    metas = [card.children[2].children for card in cards]
+
+    assert labels == [
+        "Evaluations",
+        "Current route",
+        "Elapsed",
+        "Progress",
+    ]
+    assert metas[1] == "Latest route the algorithm evaluated"

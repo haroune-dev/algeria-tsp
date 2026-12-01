@@ -464,18 +464,16 @@ def stat_cards(view: DashboardView) -> list[html.Div]:
         if view.current_distance is not None
         else "—"
     )
-    best_distance = (
-        f"{view.best_distance:,.1f} km"
-        if view.best_distance is not None
-        else "—"
-    )
     elapsed = f"{view.elapsed_seconds:.2f} s"
     progress_text, progress_fraction = _progress_text(view)
 
     cards = [
         _stat_card("Evaluations", evaluations, "Real algorithm evaluations"),
-        _stat_card("Current route", current_distance, "Best of the current state"),
-        _stat_card("Best so far", best_distance, "Global best during this run"),
+        _stat_card(
+            "Current route",
+            current_distance,
+            "Latest route the algorithm evaluated",
+        ),
         _stat_card("Elapsed", elapsed, "Wall-clock execution time"),
         _stat_card(
             "Progress",

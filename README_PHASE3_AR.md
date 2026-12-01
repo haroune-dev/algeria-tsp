@@ -67,7 +67,7 @@
 - [x] رسم المسار الحالي والمسار الأفضل بخطين مختلفين + أسهم اتجاه على كل ضلع.
 - [x] أرقام زيارة لكل مدينة فوق الخريطة، مع علامة `1 ↔ 21` للجزائر.
 - [x] مخطط تقارب (المسافة مقابل التقييمات) يتحدّث مع التشغيل.
-- [x] خمس بطاقات إحصاء: التقييمات، المسار الحالي، الأفضل حتى الآن، الزمن، التقدّم.
+- [x] أربع بطاقات إحصاء: التقييمات، المسار الحالي، الزمن، التقدّم (أفضل مسافة تظهر في لوحة المسار على يمين الخريطة).
 - [x] لوحة إعدادات ثابتة بجانب المخطط: الخوارزمية، وصفها، وسائطها، العشوائية.
 - [x] أزرار تشغيل/إيقاف مؤقت/متابعة/خطوة/إيقاف، وأربع سرعات عرض.
 - [x] تبويبات: المسار الحيّ، التقارب، الملخّص (بأفضل مسار وقائمة المدن).
@@ -546,12 +546,14 @@ Same every run reuses seed 42, ...
 ```python
 cards = [
     _stat_card("Evaluations", evaluations, "Real algorithm evaluations"),
-    _stat_card("Current route", current_distance, "Latest route the algorithm evaluated"),
-    _stat_card("Best so far", best_distance, "Global best during this run"),
+    _stat_card("Current route", current_distance, "Best of the current state"),
     _stat_card("Elapsed", elapsed, "Wall-clock execution time"),
     _stat_card("Progress", progress_text, "Live playback position", progress_fraction),
 ]
 ```
+
+أفضل مسافة لم تعد بطاقة مستقلة: تُعرض في رأس لوحة «Best route» على يمين
+الخريطة، مع سلسلة المدن، حتى لا تتكرر المعلومة نفسها مرتين.
 
 `_progress_text` يعرض:
 
@@ -710,7 +712,7 @@ CALM_CURRENT_ALGORITHMS = {"random_search", "genetic_algorithm"}
 |---|---|---|
 | `.dashboard` | `display: flex; flex-direction: row` | الإعدادات بجانب المشهد |
 | `.settings-panel` | `flex: 0 0 340px; overflow-y: auto` | عمود ثابت بعرض 340px |
-| `.stats-grid` | `repeat(5, minmax(0, 1fr))` | خمس بطاقات في صف |
+| `.stats-grid` | `repeat(4, minmax(0, 1fr))` | أربع بطاقات في صف |
 | `.algorithm-select` | `width: 196px; padding-bottom: 4px` | مُنتقي الخوارزمية |
 | `.algorithm-options` | `top: 100%` | القائمة تحت الشريحة مباشرة |
 | `.app-shell.focus-mode` | يخفي الترويسة والإعدادات | وضع التركيز |
@@ -720,9 +722,10 @@ CALM_CURRENT_ALGORITHMS = {"random_search", "genetic_algorithm"}
 | العرض | ما يتغيّر |
 |---|---|
 | ≤ 1500px | إخفاء السطر الفرعي للشعار، تضييق المُنتقي إلى 168px، تصغير أزرار التشغيل |
-| ≤ 1220px | `.dashboard` يصبح عموديًا، الإعدادات تنزل تحت المشهد (`order: 2`)، البطاقات 3 في الصف |
-| ≤ 760px | ترويسة مضغوطة، مشهد بارتفاع ثابت، أدوات التبويب تتوزّع |
-| ≤ 480px | تبسيط إضافي للخطوط والحشو |
+| ≤ 1220px | `.dashboard` يصبح عموديًا، الإعدادات تنزل تحت المشهد (`order: 2`) |
+| ≤ 900px | سلسلة المسار تنتقل تحت الخريطة بدل جانبها |
+| ≤ 760px | ترويسة مضغوطة، مشهد بارتفاع ثابت، أدوات التبويب تتوزّع، البطاقات 2×2 |
+| ≤ 480px | تبسيط إضافي للخطوط والحشو، البطاقات عمود واحد |
 | `prefers-reduced-motion` | تعطيل الانتقالات |
 
 ### 13.1 قائمة الخوارزمية
