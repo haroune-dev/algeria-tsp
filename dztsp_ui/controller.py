@@ -366,15 +366,15 @@ class DashboardController:
             return None
         return min(1.0, evaluations / estimate)
 
-    def display_routes(
+    def display_best_route(
         self, view: DashboardView
-    ) -> tuple[tuple[int, ...] | None, tuple[int, ...] | None]:
-        """Return ``(current_route, best_route)`` for the route figure."""
+    ) -> tuple[int, ...] | None:
+        """Return the route the map draws: the best route so far."""
         if view.status is UiStatus.COMPLETED and view.result is not None:
-            return view.result.best_route, None
+            return view.result.best_route
         if view.progress is None:
-            return None, None
-        return view.progress.current_route, view.progress.best_route
+            return None
+        return view.progress.best_route
 
     def history_for_display(self) -> tuple[SearchProgress, ...]:
         """Return the convergence history that has been visually played back."""

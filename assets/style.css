@@ -175,20 +175,6 @@ body {
     flex: 0 0 auto;
 }
 
-.brand-mark {
-    width: 42px;
-    height: 42px;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
-    color: white;
-    font-weight: 700;
-    font-size: 17px;
-    letter-spacing: 0;
-    line-height: 1;
-    background: var(--accent);
-}
-
 .brand-text h1 {
     margin: 0;
     font-size: 18px;

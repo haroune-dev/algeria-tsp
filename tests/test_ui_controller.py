@@ -169,12 +169,10 @@ def test_speed_does_not_change_algorithm_result():
     assert slow_result.evaluations == fast_result.evaluations
 
 
-def test_display_routes_returns_best_route_on_completion():
+def test_display_best_route_returns_best_route_on_completion():
     controller = DashboardController(CITIES, MATRIX)
     controller.set_speed("Instant")
     controller.start_run("random_search", {"max_iterations": 10, "seed": 1})
     _pump(controller)
     view = controller.view()
-    current, best = controller.display_routes(view)
-    assert best is None
-    assert current == view.result.best_route
+    assert controller.display_best_route(view) == view.result.best_route

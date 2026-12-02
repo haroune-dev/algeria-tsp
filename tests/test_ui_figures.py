@@ -51,44 +51,40 @@ def test_route_figure_city_coordinates_match_dataset():
 
 def test_route_figure_draws_a_valid_route_from_algiers_to_algiers():
     route = tuple(city.id for city in CITIES if city.name != "Algiers")
-    figure = route_figure(CITIES, current_route=route)
-    current_trace = next(trace for trace in figure.data if trace.name == "Current route")
-    assert current_trace.x[0] == ALGIERS.x_km
-    assert current_trace.y[0] == ALGIERS.y_km
-    assert current_trace.x[-1] == ALGIERS.x_km
-    assert current_trace.y[-1] == ALGIERS.y_km
-    assert len(current_trace.x) == len(CITIES) + 1
+    figure = route_figure(CITIES, route=route)
+    route_trace = next(trace for trace in figure.data if trace.name == "Best route")
+    assert route_trace.x[0] == ALGIERS.x_km
+    assert route_trace.y[0] == ALGIERS.y_km
+    assert route_trace.x[-1] == ALGIERS.x_km
+    assert route_trace.y[-1] == ALGIERS.y_km
+    assert len(route_trace.x) == len(CITIES) + 1
 
 
 def test_route_figure_route_order_matches_supplied_route():
     route = tuple(reversed([city.id for city in CITIES if city.name != "Algiers"]))
     full = expand_route(route, CITIES)
-    figure = route_figure(CITIES, current_route=route)
-    current_trace = next(trace for trace in figure.data if trace.name == "Current route")
-    assert list(current_trace.x) == [city.x_km for city in full]
-    assert list(current_trace.y) == [city.y_km for city in full]
+    figure = route_figure(CITIES, route=route)
+    route_trace = next(trace for trace in figure.data if trace.name == "Best route")
+    assert list(route_trace.x) == [city.x_km for city in full]
+    assert list(route_trace.y) == [city.y_km for city in full]
 
 
-def test_route_figure_best_route_is_dashed_when_different():
-    route_a = tuple(city.id for city in CITIES if city.name != "Algiers")
-    route_b = tuple(reversed(route_a))
-    figure = route_figure(CITIES, current_route=route_a, best_route=route_b)
-    best_trace = next(trace for trace in figure.data if trace.name == "Best so far")
-    assert "dash" in str(best_trace.line.dash)
-
-
-def test_route_figure_omits_best_trace_when_identical():
+def test_route_figure_draws_one_route_without_a_candidate_trace():
     route = tuple(city.id for city in CITIES if city.name != "Algiers")
-    figure = route_figure(CITIES, current_route=route, best_route=route)
-    names = [trace.name for trace in figure.data]
-    assert "Best so far" not in names
+    figure = route_figure(CITIES, route=route)
+    route_traces = [
+        trace for trace in figure.data if trace.mode == "lines"
+    ]
+    assert len(route_traces) == 1
+    assert route_traces[0].name == "Best route"
+    assert route_traces[0].line.dash in (None, "solid")
 
 
 def test_route_figure_puts_each_visit_number_on_its_own_city_label():
     route = tuple(
         reversed([city.id for city in CITIES if city.name != "Algiers"])
     )
-    figure = route_figure(CITIES, current_route=route)
+    figure = route_figure(CITIES, route=route)
     labels = {
         (annotation.x, annotation.y): str(annotation.text)
         for annotation in figure.layout.annotations
@@ -103,7 +99,7 @@ def test_route_figure_puts_each_visit_number_on_its_own_city_label():
 
 def test_route_figure_marks_algiers_order_as_start_and_end():
     route = tuple(city.id for city in CITIES if city.name != "Algiers")
-    figure = route_figure(CITIES, current_route=route)
+    figure = route_figure(CITIES, route=route)
     label = next(
         str(annotation.text)
         for annotation in figure.layout.annotations
@@ -121,7 +117,7 @@ def test_route_figure_labels_have_a_readable_background():
 
 def test_route_figure_places_arrows_on_every_long_enough_leg():
     route = tuple(city.id for city in CITIES if city.name != "Algiers")
-    figure = route_figure(CITIES, current_route=route)
+    figure = route_figure(CITIES, route=route)
     arrow_trace = next(trace for trace in figure.data if trace.name == "Direction")
     tour = expand_route(route, CITIES)
     legs = list(zip(tour, tour[1:]))
@@ -156,9 +152,9 @@ def test_route_figure_places_arrows_on_every_long_enough_leg():
 
 def test_route_figure_arrow_colour_differs_from_the_route_line():
     route = tuple(city.id for city in CITIES if city.name != "Algiers")
-    figure = route_figure(CITIES, current_route=route)
+    figure = route_figure(CITIES, route=route)
     route_trace = next(
-        trace for trace in figure.data if trace.name == "Current route"
+        trace for trace in figure.data if trace.name == "Best route"
     )
     arrow_trace = next(trace for trace in figure.data if trace.name == "Direction")
 
@@ -176,7 +172,7 @@ def test_route_figure_skips_legs_too_short_for_an_arrow():
         City(2, "Far", 0.0, 0.0, 800.0, 0.0),
         City(3, "East", 0.0, 0.0, 800.0, 400.0),
     ]
-    figure = route_figure(cities, current_route=(1, 2, 3))
+    figure = route_figure(cities, route=(1, 2, 3))
     arrow_trace = next(trace for trace in figure.data if trace.name == "Direction")
 
     # Algiers -> Near is only 5 km long; an arrow there would be a smudge.
@@ -187,21 +183,20 @@ def test_route_patch_updates_arrows_and_city_labels():
     route = tuple(city.id for city in CITIES if city.name != "Algiers")
     stable = route_figure(CITIES, stable=True)
     assert [trace.name for trace in stable.data] == [
-        "Best so far",
-        "Current route",
+        "Best route",
         "Direction",
         "Cities",
         "Algiers (start / end)",
     ]
 
-    patch = route_patch(CITIES, None, route)
+    patch = route_patch(CITIES, route)
     assignments = {
         tuple(operation["location"]): operation["params"]["value"]
         for operation in patch.to_plotly_json()["operations"]
     }
-    arrows = assignments[("data", 2, "x")]
+    arrows = assignments[("data", 1, "x")]
     assert arrows
-    assert len(assignments[("data", 2, "marker", "angle")]) == len(arrows)
+    assert len(assignments[("data", 1, "marker", "angle")]) == len(arrows)
 
     annotations = assignments[("layout", "annotations")]
     assert len(annotations) == len(CITIES)
@@ -214,14 +209,14 @@ def test_route_patch_updates_arrows_and_city_labels():
 
 
 def test_route_patch_clears_arrows_and_numbers_without_a_route():
-    patch = route_patch(CITIES, None, None)
+    patch = route_patch(CITIES, None)
     assignments = {
         tuple(operation["location"]): operation["params"]["value"]
         for operation in patch.to_plotly_json()["operations"]
     }
-    assert assignments[("data", 2, "x")] == []
-    assert assignments[("data", 2, "y")] == []
-    assert assignments[("data", 2, "marker", "angle")] == []
+    assert assignments[("data", 1, "x")] == []
+    assert assignments[("data", 1, "y")] == []
+    assert assignments[("data", 1, "marker", "angle")] == []
     annotations = assignments[("layout", "annotations")]
     assert len(annotations) == len(CITIES)
     assert all("<sup>" not in annotation["text"] for annotation in annotations)

@@ -56,12 +56,6 @@ PARAMETER_IDS: list[str] = [
     "param-genetic_algorithm-mutation_probability",
 ]
 
-# Random search and the GA show the global best as the main line. Their
-# "current" candidate changes on almost every frame and would otherwise turn
-# the map into a flickering slideshow.
-CALM_CURRENT_ALGORITHMS = {"random_search", "genetic_algorithm"}
-
-
 def create_app(controller: DashboardController | None = None) -> dash.Dash:
     """Create a configured Dash application."""
     if controller is None:
@@ -386,19 +380,8 @@ def _render(
         else:
             alert = ""
 
-    current_route, best_route = controller.display_routes(view)
-    primary_route = best_route if best_route is not None else current_route
-    candidate_route = current_route if best_route is not None else None
-    # The current candidate is always drawn faintly while a run is active so
-    # the viewer can see the search move between routes on every frame, even
-    # for algorithms whose global best changes only rarely.
-    show_current = status in (UiStatus.RUNNING, UiStatus.PAUSED)
-    route_update = route_patch(
-        cities,
-        candidate_route,
-        primary_route,
-        show_current=show_current,
-    )
+    best_route = controller.display_best_route(view)
+    route_update = route_patch(cities, best_route)
 
     convergence_history = controller.history_for_display()
     best_distance = view.best_distance
@@ -412,7 +395,7 @@ def _render(
     summary = summary_panel(view, cities)
     stats = stat_cards(view)
     route_order = route_order_panel(
-        primary_route,
+        best_route,
         cities,
         best_distance=best_distance,
     )

@@ -26,7 +26,6 @@ COLOR_GRID = "#e8edf4"
 COLOR_AXIS = "#64748b"
 COLOR_CITY = "#334155"
 COLOR_ALGIERS = "#e11d48"
-COLOR_CURRENT = "#94a3b8"
 COLOR_BEST = "#2563eb"
 COLOR_CONVERGENCE = "#059669"
 COLOR_ORDER = "#1e293b"
@@ -43,7 +42,6 @@ ARROW_OUTLINE_WIDTH = 2.0
 ARROW_OFFSET_KM = 40.0
 MIN_ARROW_LEG_FRACTION = 0.04
 BEST_LINE_WIDTH = 3.2
-CURRENT_LINE_WIDTH = 1.3
 LABEL_BACKGROUND = "rgba(255,255,255,0.86)"
 LABEL_COLOR = "#334155"
 PLOT_PADDING_KM = 28.0
@@ -89,110 +87,61 @@ DEFAULT_PLACEMENT: tuple[str, str, int, int] = ("center", "bottom", 0, 8)
 
 def route_figure(
     cities: Sequence[City],
-    current_route: Sequence[int] | None = None,
-    best_route: Sequence[int] | None = None,
+    route: Sequence[int] | None = None,
     *,
-    current_label: str = "Current route",
-    best_label: str = "Best so far",
+    route_label: str = "Best route",
     stable: bool = False,
 ) -> go.Figure:
     """Build the Cartesian city/route visualization.
 
-    All cities use their dataset ``x_km`` and ``y_km`` coordinates. Each route
+    All cities use their dataset ``x_km`` and ``y_km`` coordinates. The route
     is expanded with :func:`dztsp.route.expand_route`, so the drawn line always
     starts and ends at Algiers.
 
     City names are layout annotations that carry their own visit number, so a
     name can never overlap its number, and each label sits on a light
-    background above the route lines. Direction arrows are white with a dark
+    background above the route line. Direction arrows are white with a dark
     blue rim, and each one sits close to the city it leaves, so an arrow never
     hides in the blue line nor piles up with the arrows of other legs around a
     crossing point.
 
-    When ``stable`` is true the figure always contains five traces in this
-    order: best route, current candidate, direction arrows, cities, Algiers.
-    The dashboard can then patch the dynamic traces without touching the static
-    layers.
+    When ``stable`` is true the figure always contains four traces in this
+    order: best route, direction arrows, cities, Algiers. The dashboard can
+    then patch the dynamic traces without touching the static layers.
     """
     figure = go.Figure()
-    primary_route = best_route if best_route is not None else current_route
 
     if stable:
-        best_x, best_y, best_names = _route_arrays(best_route, cities)
+        route_x, route_y, route_names = _route_arrays(route, cities)
         figure.add_trace(
             go.Scatter(
-                x=best_x,
-                y=best_y,
+                x=route_x,
+                y=route_y,
                 mode="lines",
-                name=best_label,
-                text=best_names,
+                name=route_label,
+                text=route_names,
                 line=dict(color=COLOR_BEST, width=BEST_LINE_WIDTH),
                 hovertemplate=ROUTE_HOVER,
                 legendrank=1,
-                showlegend=bool(best_x),
+                showlegend=bool(route_x),
             )
         )
-
-        current_x, current_y, current_names = _route_arrays(
-            current_route, cities
-        )
+    elif route is not None:
+        route_x, route_y, route_names = _route_coordinates(route, cities)
         figure.add_trace(
             go.Scatter(
-                x=current_x,
-                y=current_y,
+                x=route_x,
+                y=route_y,
                 mode="lines",
-                name=current_label,
-                text=current_names,
-                line=dict(
-                    color=COLOR_CURRENT,
-                    width=CURRENT_LINE_WIDTH,
-                    dash="dot",
-                ),
-                hoverinfo="skip",
-                legendrank=2,
-                showlegend=bool(current_x),
+                name=route_label,
+                text=route_names,
+                line=dict(color=COLOR_BEST, width=2.6),
+                hovertemplate=ROUTE_HOVER,
+                legendrank=1,
             )
         )
-    else:
-        if current_route is not None:
-            route_x, route_y, route_names = _route_coordinates(
-                current_route, cities
-            )
-            figure.add_trace(
-                go.Scatter(
-                    x=route_x,
-                    y=route_y,
-                    mode="lines",
-                    name=current_label,
-                    text=route_names,
-                    line=dict(color=COLOR_BEST, width=2.6),
-                    hovertemplate=ROUTE_HOVER,
-                    legendrank=1,
-                )
-            )
 
-        if (
-            best_route is not None
-            and (
-                current_route is None
-                or tuple(best_route) != tuple(current_route)
-            )
-        ):
-            best_x, best_y, best_names = _route_coordinates(best_route, cities)
-            figure.add_trace(
-                go.Scatter(
-                    x=best_x,
-                    y=best_y,
-                    mode="lines",
-                    name=best_label,
-                    text=best_names,
-                    line=dict(color="#d97706", width=1.8, dash="dash"),
-                    hovertemplate=ROUTE_HOVER,
-                    legendrank=2,
-                )
-            )
-
-    arrow_x, arrow_y, arrow_angles = _segment_arrows(primary_route, cities)
+    arrow_x, arrow_y, arrow_angles = _segment_arrows(route, cities)
     figure.add_trace(
         go.Scatter(
             x=arrow_x,
@@ -271,7 +220,7 @@ def route_figure(
             bgcolor="rgba(255,255,255,0.88)",
             borderwidth=0,
         ),
-        annotations=_city_annotations(cities, primary_route),
+        annotations=_city_annotations(cities, route),
         xaxis=dict(
             title=dict(text="x (km)", font=dict(size=12, color=COLOR_AXIS)),
             gridcolor=COLOR_GRID,
@@ -307,25 +256,21 @@ def route_figure(
 
 def route_patch(
     cities: Sequence[City],
-    current_route: Sequence[int] | None,
-    best_route: Sequence[int] | None,
-    *,
-    show_current: bool = True,
+    route: Sequence[int] | None,
 ) -> Patch:
     """Build a patch for a ``route_figure(..., stable=True)`` figure.
 
-    Trace 0 is the best route, trace 1 the current candidate, trace 2 the
-    direction arrows, and traces 3 and 4 are the static city and Algiers
-    markers. The city labels and their visit numbers live in
-    ``layout.annotations`` and follow the best route.
+    Trace 0 is the best route, trace 1 the direction arrows, and traces 2 and
+    3 are the static city and Algiers markers. The city labels and their visit
+    numbers live in ``layout.annotations`` and follow the best route.
     """
     patch = Patch()
 
-    if best_route is not None:
-        best_x, best_y, best_names = _route_arrays(best_route, cities)
-        patch["data"][0]["x"] = best_x
-        patch["data"][0]["y"] = best_y
-        patch["data"][0]["text"] = best_names
+    if route is not None:
+        route_x, route_y, route_names = _route_arrays(route, cities)
+        patch["data"][0]["x"] = route_x
+        patch["data"][0]["y"] = route_y
+        patch["data"][0]["text"] = route_names
         patch["data"][0]["showlegend"] = True
     else:
         patch["data"][0]["x"] = []
@@ -333,34 +278,11 @@ def route_patch(
         patch["data"][0]["text"] = []
         patch["data"][0]["showlegend"] = False
 
-    current_is_distinct = (
-        show_current
-        and current_route is not None
-        and (
-            best_route is None
-            or tuple(current_route) != tuple(best_route)
-        )
-    )
-    if current_is_distinct:
-        current_x, current_y, current_names = _route_arrays(
-            current_route, cities
-        )
-        patch["data"][1]["x"] = current_x
-        patch["data"][1]["y"] = current_y
-        patch["data"][1]["text"] = current_names
-        patch["data"][1]["showlegend"] = True
-    else:
-        patch["data"][1]["x"] = []
-        patch["data"][1]["y"] = []
-        patch["data"][1]["text"] = []
-        patch["data"][1]["showlegend"] = False
-
-    emphasis_route = best_route if best_route is not None else current_route
-    arrow_x, arrow_y, arrow_angles = _segment_arrows(emphasis_route, cities)
-    patch["data"][2]["x"] = arrow_x
-    patch["data"][2]["y"] = arrow_y
-    patch["data"][2]["marker"]["angle"] = arrow_angles
-    patch["layout"]["annotations"] = _city_annotations(cities, emphasis_route)
+    arrow_x, arrow_y, arrow_angles = _segment_arrows(route, cities)
+    patch["data"][1]["x"] = arrow_x
+    patch["data"][1]["y"] = arrow_y
+    patch["data"][1]["marker"]["angle"] = arrow_angles
+    patch["layout"]["annotations"] = _city_annotations(cities, route)
 
     return patch
 

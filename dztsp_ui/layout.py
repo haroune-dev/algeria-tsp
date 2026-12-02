@@ -70,10 +70,9 @@ def build_layout(
                                                         figure=route_figure(
                                                             cities,
                                                             stable=True,
-                                                            current_label=(
-                                                                "Current candidate"
+                                                            route_label=(
+                                                                "Best route"
                                                             ),
-                                                            best_label="Best route",
                                                         ),
                                                         config={
                                                             "displayModeBar": True,
@@ -230,7 +229,6 @@ def _header(
                     html.Div(
                         className="brand",
                         children=[
-                            html.Div("Dz", className="brand-mark"),
                             html.Div(
                                 className="brand-text",
                                 children=[
