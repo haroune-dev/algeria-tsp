@@ -391,7 +391,7 @@ $$
 ثم:
 
 1. نسحب `r` من `[0, 1)`.
-2. نختار أول فرد يحقق `r < C_i`.
+2. نختار الفرد `i` الذي يحقق `C_{i-1} <= r < C_i`، مع `C_0 = 0`.
 
 ### 6.3 لماذا `r < C_i` وليس `r <= C_i`؟
 
@@ -459,14 +459,14 @@ def _roulette_wheel_selection(
         )
 
     pick = rng.random()
-    cumulative_probability = 0.0
+    lower_bound = 0.0
 
     for individual, fitness in zip(population, fitnesses):
-        cumulative_probability += fitness / total_fitness
-        if pick < cumulative_probability:
+        upper_bound = lower_bound + fitness / total_fitness
+        if lower_bound <= pick < upper_bound:
             return individual
+        lower_bound = upper_bound
 
-    # حماية من أخطاء التقريب العائمة
     return population[-1]
 ```
 

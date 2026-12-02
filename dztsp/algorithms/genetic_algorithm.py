@@ -1,5 +1,3 @@
-"""Genetic Algorithm for the closed-tour Traveling Salesman Problem."""
-
 from __future__ import annotations
 
 import math
@@ -27,42 +25,7 @@ def genetic_algorithm(
     progress_interval: int = 1,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
-    """Run a classical Genetic Algorithm with no elitism.
-
-    The initial population is made of random valid routes. Every generation
-    selects parents with roulette-wheel selection, applies order crossover
-    (OX) and swap mutation, replaces the whole population, and evaluates the
-    new routes. The best route found anywhere in the run is kept separately
-    for reporting; it is never copied automatically into the next population.
-
-    Fitness is only a selection score. The objective that is minimized remains
-    the closed-tour distance returned by :func:`route_distance`.
-
-    Args:
-        cities: All cities, including Algiers.
-        distance_matrix: Precomputed distances indexed by city IDs.
-        population_size: Positive number of routes in each population.
-        generations: Positive number of population replacements.
-        crossover_probability: Probability of applying OX to a selected pair,
-            between 0 and 1 inclusive.
-        mutation_probability: Probability of applying swap mutation to a child,
-            between 0 and 1 inclusive.
-        seed: Seed for the local random generator. It is stored in the result.
-        progress_interval: Report progress after every N generations. The
-            initial population and the final generation are always reported.
-        progress_callback: Optional function receiving immutable progress
-            snapshots. It is not required to run the algorithm.
-
-    Returns:
-        A :class:`SearchResult` describing the best route found. Its history
-        contains one snapshot for the initial population and one for each
-        generation, so it has ``generations + 1`` entries. In every snapshot,
-        ``current_route``/``current_distance`` describe the best individual of
-        that population, while ``best_route``/``best_distance`` are the global
-        best-so-far. ``evaluation`` is the cumulative objective-evaluation
-        count at the end of that population. The global best therefore never
-        gets worse.
-    """
+   
     population_size = _require_positive_integer(
         population_size, "population_size"
     )
@@ -233,13 +196,7 @@ def _roulette_wheel_selection(
     fitnesses: Sequence[float],
     rng: random.Random,
 ) -> tuple[int, ...]:
-    """Select one individual with probability proportional to its fitness.
-
-    The cumulative interval of every individual is built from
-    ``fitness(i) / sum(fitness)``. A single random number in ``[0, 1)`` picks
-    the interval that contains it. The selected individual is not removed, so
-    later selections may choose the same individual again.
-    """
+   
     total_fitness = sum(fitnesses)
     if total_fitness <= 0.0:
         raise ValueError(
@@ -247,14 +204,14 @@ def _roulette_wheel_selection(
         )
 
     pick = rng.random()
-    cumulative_probability = 0.0
+    lower_bound = 0.0
 
     for individual, fitness in zip(population, fitnesses):
-        cumulative_probability += fitness / total_fitness
-        if pick < cumulative_probability:
+        upper_bound = lower_bound + fitness / total_fitness
+        if lower_bound <= pick < upper_bound:
             return individual
+        lower_bound = upper_bound
 
-    # Floating-point rounding can leave the last interval just below 1.0.
     return population[-1]
 
 
@@ -264,26 +221,7 @@ def _order_crossover(
     start: int,
     end: int,
 ) -> tuple[int, ...]:
-    """Build one child with Order Crossover (OX).
 
-    A contiguous segment ``[start, end]`` is copied from *first_parent* into
-    the same positions of the child. The remaining positions are filled with
-    the cities of *second_parent* in cyclic order starting just after *end*,
-    skipping every city that is already in the copied segment.
-
-    Ordinary one-point crossover is not sufficient here: cutting two
-    permutations and joining the pieces can repeat some cities and lose
-    others. OX avoids both problems because it copies each city exactly once.
-
-    Args:
-        first_parent: First valid route.
-        second_parent: Second valid route, with the same length.
-        start: First copied position, inclusive.
-        end: Last copied position, inclusive; must be at least *start*.
-
-    Returns:
-        A valid child permutation when both parents are valid permutations.
-    """
     if len(first_parent) != len(second_parent):
         raise ValueError("Crossover parents must have the same length.")
     if not 0 <= start <= end < len(first_parent):
@@ -325,11 +263,7 @@ def _swap_mutation(
     rng: random.Random,
     probability: float,
 ) -> tuple[int, ...]:
-    """Return a swap-mutated route with the given probability.
-
-    Mutation chooses two different positions and exchanges their cities. It
-    cannot introduce duplicates or lose a city, so a valid route stays valid.
-    """
+ 
     if len(route) < 2 or rng.random() >= probability:
         return tuple(route)
 
