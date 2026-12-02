@@ -788,6 +788,7 @@ def _label_for_parameter(key: str) -> str:
         "cooling_rate": "Cooling rate",
         "minimum_temperature": "Minimum temperature",
         "iterations_per_temperature": "Steps per temperature",
+        "stagnation_fraction": "Stagnation fraction",
         "tabu_tenure": "Tabu tenure",
         "population_size": "Population size",
         "generations": "Generations",

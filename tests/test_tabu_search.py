@@ -143,6 +143,7 @@ def test_accepts_a_worse_move_when_it_is_the_best_admissible(
         initial_route=initial,
         max_iterations=2,
         tabu_tenure=7,
+        stagnation_fraction=0,
     )
 
     assert result.evaluations == 1 + 6 + 6
@@ -203,6 +204,7 @@ def test_tabu_blocks_the_reverse_move_within_the_tenure(
         initial_route=initial,
         max_iterations=3,
         tabu_tenure=1,
+        stagnation_fraction=0,
     )
 
     assert result.evaluations == 1 + 6 * 3
@@ -242,6 +244,7 @@ def test_tabu_route_expires_after_the_tenure(
         initial_route=initial,
         max_iterations=4,
         tabu_tenure=1,
+        stagnation_fraction=0,
     )
 
     # The departed route is blocked during the next scan. After a second
@@ -578,6 +581,87 @@ def test_does_not_modify_the_global_random_state(
     assert random.getstate() == state_before
 
 
+def test_stops_after_a_quarter_of_the_iterations_without_improvement(
+    monkeypatch, five_cities, five_matrix
+):
+    initial = (1, 2, 3, 4)
+    better = (2, 1, 3, 4)
+    calls = []
+    module = _install_fake_distance(
+        monkeypatch, {initial: 100.0, better: 80.0}, calls, default=500.0
+    )
+
+    result = module.tabu_search(
+        five_cities,
+        five_matrix,
+        initial_route=initial,
+        max_iterations=8,
+    )
+
+    assert result.evaluations == 1 + 6 * 3
+    assert result.best_distance == pytest.approx(80.0)
+
+
+def test_improvement_resets_the_stagnation_counter(
+    monkeypatch, five_cities, five_matrix
+):
+    initial = (1, 2, 3, 4)
+    first = (2, 1, 3, 4)
+    second = (2, 1, 4, 3)
+    calls = []
+    module = _install_fake_distance(
+        monkeypatch,
+        {initial: 100.0, first: 90.0, second: 80.0},
+        calls,
+        default=500.0,
+    )
+
+    result = module.tabu_search(
+        five_cities,
+        five_matrix,
+        initial_route=initial,
+        max_iterations=8,
+    )
+
+    assert result.evaluations == 1 + 6 * 4
+    assert result.best_distance == pytest.approx(80.0)
+
+
+def test_zero_stagnation_fraction_runs_every_iteration(
+    monkeypatch, five_cities, five_matrix
+):
+    calls = []
+    module = _install_fake_distance(monkeypatch, {}, calls, default=100.0)
+
+    result = module.tabu_search(
+        five_cities,
+        five_matrix,
+        initial_route=(1, 2, 3, 4),
+        max_iterations=4,
+        tabu_tenure=1,
+        stagnation_fraction=0,
+    )
+
+    assert result.evaluations == 1 + 6 * 4
+
+
+@pytest.mark.parametrize(
+    "invalid_value", [1.0, -0.2, 2, math.inf, math.nan, True, "0.5"]
+)
+def test_invalid_stagnation_fraction_is_rejected(
+    five_cities, five_matrix, invalid_value
+):
+    with pytest.raises(
+        ValueError, match="stagnation_fraction must be a number in"
+    ):
+        tabu_search(
+            five_cities,
+            five_matrix,
+            initial_route=(1, 2, 3, 4),
+            stagnation_fraction=invalid_value,
+        )
+
+
 def test_tabu_search_on_the_real_dataset(cities, distance_matrix):
     initial_route = random_route(cities, random.Random(2026))
     result = tabu_search(
@@ -589,7 +673,9 @@ def test_tabu_search_on_the_real_dataset(cities, distance_matrix):
     validate_route(result.best_route, cities)
     assert len(result.best_route) == 19
     assert len(result.history) == result.evaluations
-    assert result.evaluations == 1 + 171 * 100
+    assert result.evaluations < 1 + 171 * 100
+    iterations_run = (result.evaluations - 1) // 171
+    assert result.evaluations == 1 + 171 * iterations_run
     assert result.best_distance == pytest.approx(
         _independent_closed_distance(result.best_route, cities), abs=1e-9
     )

@@ -25,39 +25,12 @@ def simulated_annealing(
     cooling_rate: float = 0.95,
     minimum_temperature: float = 0.1,
     iterations_per_temperature: int = 20,
+    stagnation_fraction: float | None = None,
     progress_interval: int = 1,
+    report_improvements: bool = False,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
-    """Run Simulated Annealing with random swap neighbors.
-
-    The search starts from *initial_route*, or from a reproducible random route
-    when it is omitted. At every step one random swap neighbor is evaluated.
-    Improving and equal-cost neighbors are accepted directly. A worse neighbor
-    with ``delta = candidate - current`` is accepted with probability
-    ``exp(-delta / temperature)``. After ``iterations_per_temperature`` steps,
-    the temperature is multiplied by *cooling_rate* until it reaches
-    *minimum_temperature*.
-
-    Args:
-        cities: All cities, including Algiers.
-        distance_matrix: Precomputed distances indexed by city IDs.
-        initial_route: Optional valid route of non-Algiers city IDs. A random
-            route is generated when this is ``None``.
-        seed: Seed for the local random generator. It is stored in the result.
-        initial_temperature: Positive starting temperature.
-        cooling_rate: Geometric cooling factor strictly between 0 and 1.
-        minimum_temperature: Positive stopping threshold; it must be lower than
-            the initial temperature.
-        iterations_per_temperature: Positive number of random neighbors
-            evaluated at each temperature level.
-        progress_interval: Report progress every N objective evaluations. The
-            final evaluation is always reported.
-        progress_callback: Optional function receiving immutable progress
-            snapshots. It is not required to run the algorithm.
-
-    Returns:
-        A :class:`SearchResult` describing the best route found.
-    """
+    
     initial_temperature = _require_finite_positive(
         initial_temperature, "initial_temperature"
     )
@@ -76,6 +49,17 @@ def simulated_annealing(
     progress_interval = _require_positive_integer(
         progress_interval, "progress_interval"
     )
+    if stagnation_fraction is not None:
+        stagnation_fraction = _require_fraction(
+            stagnation_fraction, "stagnation_fraction"
+        )
+    stagnation_patience = _stagnation_patience(
+        stagnation_fraction,
+        initial_temperature,
+        minimum_temperature,
+        cooling_rate,
+        iterations_per_temperature,
+    )
 
     rng = random.Random(seed)
     if initial_route is None:
@@ -92,6 +76,7 @@ def simulated_annealing(
     current_distance = route_distance(current_route, cities, distance_matrix)
     best_route = current_route
     best_distance = current_distance
+    evaluations_without_improvement = 0
     evaluations += 1
 
     progress = SearchProgress(
@@ -102,11 +87,15 @@ def simulated_annealing(
         best_distance=best_distance,
     )
     history.append(progress)
-    if progress_callback is not None and evaluations % progress_interval == 0:
+    if progress_callback is not None and (
+        evaluations % progress_interval == 0 or report_improvements
+    ):
         progress_callback(progress)
         last_reported_evaluation = evaluations
 
     temperature = initial_temperature
+    stagnated = False
+
     while temperature > minimum_temperature:
         for _ in range(iterations_per_temperature):
             neighbor = _random_swap_neighbor(current_route, rng)
@@ -115,13 +104,22 @@ def simulated_annealing(
             )
             evaluations += 1
 
-            delta = neighbor_distance - current_distance
-            if delta <= 0.0 or rng.random() < math.exp(-delta / temperature):
+            # Positive delta means the candidate is shorter than the current route.
+            delta = current_distance - neighbor_distance
+            previous_best_distance = best_distance
+
+            if delta >= 0.0 or rng.random() < math.exp(delta / temperature):
                 current_route = neighbor
                 current_distance = neighbor_distance
                 if current_distance < best_distance:
                     best_route = current_route
                     best_distance = current_distance
+
+            improved = best_distance < previous_best_distance
+            if improved:
+                evaluations_without_improvement = 0
+            else:
+                evaluations_without_improvement += 1
 
             progress = SearchProgress(
                 evaluation=evaluations,
@@ -132,15 +130,24 @@ def simulated_annealing(
             )
             history.append(progress)
 
-            if (
-                progress_callback is not None
-                and evaluations % progress_interval == 0
+            if progress_callback is not None and (
+                evaluations % progress_interval == 0
+                or (report_improvements and improved)
             ):
                 progress_callback(progress)
                 last_reported_evaluation = evaluations
 
+            if (
+                stagnation_patience is not None
+                and evaluations_without_improvement >= stagnation_patience
+            ):
+                stagnated = True
+                break
+
+        if stagnated:
+            break
+
         next_temperature = temperature * cooling_rate
-        # Stop on underflow or when floating-point rounding no longer cools.
         if (
             not math.isfinite(next_temperature)
             or next_temperature <= 0.0
@@ -211,3 +218,49 @@ def _require_positive_integer(value: object, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, Integral) or value <= 0:
         raise ValueError(f"{name} must be a positive integer; got {value!r}.")
     return int(value)
+
+
+def _require_fraction(value: object, name: str) -> float:
+    """Return *value* as a float, or raise ValueError unless 0 <= value < 1."""
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not math.isfinite(value)
+        or not 0.0 <= value < 1.0
+    ):
+        raise ValueError(f"{name} must be a number in [0, 1); got {value!r}.")
+    return float(value)
+
+
+def _planned_evaluations(
+    initial_temperature: float,
+    minimum_temperature: float,
+    cooling_rate: float,
+    iterations_per_temperature: int,
+) -> int:
+    """Return the largest evaluation count the cooling schedule allows."""
+    levels = 0
+    temperature = initial_temperature
+    while temperature > minimum_temperature:
+        levels += 1
+        temperature *= cooling_rate
+    return 1 + levels * iterations_per_temperature
+
+
+def _stagnation_patience(
+    stagnation_fraction: float | None,
+    initial_temperature: float,
+    minimum_temperature: float,
+    cooling_rate: float,
+    iterations_per_temperature: int,
+) -> int | None:
+    """Return how many evaluations without improvement stop the search."""
+    if stagnation_fraction is None or stagnation_fraction == 0.0:
+        return None
+    planned = _planned_evaluations(
+        initial_temperature,
+        minimum_temperature,
+        cooling_rate,
+        iterations_per_temperature,
+    )
+    return max(1, round(stagnation_fraction * planned))

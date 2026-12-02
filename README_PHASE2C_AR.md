@@ -222,14 +222,14 @@ $$
 1. نختار موضعين مختلفين عشوائيًا.
 2. نبدل المدينتين لنحصل على **جار واحد**.
 3. نقيّم الجار باستخدام `route_distance()`.
-4. نحسب الفرق:
+4. نحسب مقدار التحسّن:
 
 $$
-\Delta = D(R_{\text{candidate}}) - D(R_{\text{current}})
+\Delta = D(R_{\text{current}}) - D(R_{\text{candidate}})
 $$
 
-5. إذا كان `Delta <= 0` نقبل الجار.
-6. إذا كان `Delta > 0` نقبله باحتمال `exp(-Delta/T)`.
+5. إذا كان `Delta >= 0` نقبل الجار.
+6. إذا كان `Delta < 0` نقبله باحتمال `exp(Delta/T)`.
 7. نحدّث أفضل مسار فقط عند تحسن صارم.
 8. بعد `iterations_per_temperature` خطوة، نخفض الحرارة.
 
@@ -263,23 +263,24 @@ $$
 $$
 P(\text{accept}) =
 \begin{cases}
-1, & \Delta \le 0,\\
-e^{-\Delta/T}, & \Delta > 0.
+1, & \Delta \ge 0,\\
+e^{\Delta/T}, & \Delta < 0.
 \end{cases}
 $$
 
 حيث:
 
-- `Delta`: مقدار سوء الجار بالكيلومترات.
+- `Delta`: مقدار التحسّن بالكيلومترات؛ موجب يعني أن الجار أفضل، وصفر يعني
+  تساويًا، وسالب يعني أن الجار أسوأ.
 - `T`: درجة الحرارة الحالية، وهي عدد موجب.
 - `e`: أساس اللوغاريتم الطبيعي.
 
 ملاحظات مهمة:
 
 - عندما `Delta = 0` نقبل فورًا، بدون سحب عدد عشوائي.
-- عندما `Delta < 0` نقبل فورًا.
-- عندما `Delta > 0` نسحب `r` من `[0, 1)` ونقبل فقط إذا كان
-  `r < exp(-Delta/T)`.
+- عندما `Delta > 0` نقبل فورًا.
+- عندما `Delta < 0` نسحب `r` من `[0, 1)` ونقبل فقط إذا كان
+  `r < exp(Delta/T)`.
 
 ### 6.2 المثال العددي المطلوب
 
@@ -296,12 +297,12 @@ $$
 
 ### 6.3 تأثير درجة الحرارة
 
-| `Delta` | `T` | `exp(-Delta/T)` | التفسير |
+| `Delta` | `T` | `exp(Delta/T)` | التفسير |
 |---:|---:|---:|---|
-| 2 | 1 | 0.1353 | احتمال منخفض |
-| 2 | 10 | 0.8187 | احتمال مرتفع |
-| 5 | 1 | 0.0067 | احتمال ضعيف جدًا |
-| 0.5 | 10 | 0.9512 | شبه مقبول دائمًا |
+| -2 | 1 | 0.1353 | احتمال منخفض |
+| -2 | 10 | 0.8187 | احتمال مرتفع |
+| -5 | 1 | 0.0067 | احتمال ضعيف جدًا |
+| -0.5 | 10 | 0.9512 | شبه مقبول دائمًا |
 
 كلما ارتفعت `T`، اقترب الاحتمال من 1. وكلما انخفضت، اقترب من 0.
 
@@ -371,6 +372,7 @@ $$
 | `cooling_rate` | `0.95` | معامل التبريد `alpha` |
 | `minimum_temperature` | `0.1` | حد التوقف |
 | `iterations_per_temperature` | `20` | عدد الجيران العشوائيين لكل مستوى |
+| `stagnation_fraction` | `None` | نسبة الميزانية المسموح بها دون تحسّن (`None` أو `0` = معطّل) |
 | `seed` | `None` | بذرة المولّد العشوائي المحلي |
 | `progress_interval` | `1` | فاصل إرسال التقدم |
 
@@ -385,6 +387,7 @@ $$
 - `cooling_rate <= 0` أو `cooling_rate >= 1`.
 - `iterations_per_temperature` ليس عددًا صحيحًا موجبًا.
 - `progress_interval` ليس عددًا صحيحًا موجبًا.
+- `stagnation_fraction` خارج المجال `[0, 1)` (مع قبول `None`).
 - القيم المنطقية `True` / `False` في أي معامل رقمي.
 
 ### 7.5 حماية من الحلقات اللانهائية
@@ -407,6 +410,38 @@ if (
     break
 ```
 
+### 7.6 شرط التوقف عند عدم التحسّن
+
+عدد التقييمات يحدّده جدول الحرارة وحده، لذلك قد يستمر البحث بعد أن يستقرّ
+أفضل مسار على قيمة واحدة. لقطع هذا الوقت الضائع نستخدم **نسبة** لا رقمًا
+ثابتًا، حتى تتكيّف مع أي تغيير في `initial_temperature` أو `minimum_temperature`
+أو `cooling_rate` أو `iterations_per_temperature`.
+
+1. نحسب الميزانية الكبرى من الإعدادات نفسها:
+
+$$
+\text{budget} = 1 + L \times \text{iterations\_per\_temperature}
+$$
+
+حيث `L` عدد مستويات الحرارة التي تحقق `T > minimum_temperature`.
+
+2. نحوّل النسبة إلى عدد تقييمات:
+
+$$
+\text{patience} =
+\max\left(1,\ \text{round}(\text{stagnation\_fraction} \times \text{budget})\right)
+$$
+
+3. نتوقف إذا مرّت `patience` تقييمات متتالية دون تحسّن صارم في `best_distance`.
+
+بالقيم الافتراضية: `L = 135` و`budget = 2701`، وعند `stagnation_fraction = 0.2`
+يصبح `patience = 540` تقييمًا. لو غيّرنا `cooling_rate` إلى `0.9` أصبح
+`budget = 1321` و`patience = 264` تلقائيًا، دون تعديل أي رقم يدويًا.
+
+التوقف لا يغيّر **أفضل حل** لأن `best_distance` محفوظ مسبقًا؛ هو يقطع فقط
+الاستكشاف الذي لم يُنتج تحسّنًا. الواجهة ترسل `0.2` افتراضيًا، و`0` يعطّل الشرط
+فيُعاد السلوك القديم بالكامل.
+
 ## 8. تدفق Simulated Annealing وشرح الكود
 
 ### 8.1 التوقيع
@@ -422,6 +457,7 @@ def simulated_annealing(
     cooling_rate: float = 0.95,
     minimum_temperature: float = 0.1,
     iterations_per_temperature: int = 20,
+    stagnation_fraction: float | None = None,
     progress_interval: int = 1,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
@@ -508,37 +544,54 @@ while temperature > minimum_temperature:
         )
         evaluations += 1
 
-        delta = neighbor_distance - current_distance
-        if delta <= 0.0 or rng.random() < math.exp(-delta / temperature):
+        delta = current_distance - neighbor_distance
+        previous_best_distance = best_distance
+
+        if delta >= 0.0 or rng.random() < math.exp(delta / temperature):
             current_route = neighbor
             current_distance = neighbor_distance
             if current_distance < best_distance:
                 best_route = current_route
                 best_distance = current_distance
 
+        if best_distance < previous_best_distance:
+            evaluations_without_improvement = 0
+        else:
+            evaluations_without_improvement += 1
+
         # تسجيل اللقطة وإرسال callback...
+
+        if (
+            stagnation_patience is not None
+            and evaluations_without_improvement >= stagnation_patience
+        ):
+            stagnated = True
+            break
+
+    if stagnated:
+        break
 ```
 
 ### 8.6 شرح قرار القبول
 
 ```python
-delta = neighbor_distance - current_distance
+delta = current_distance - neighbor_distance
 ```
 
-- إذا كان الجار أفضل: `delta < 0`.
+- إذا كان الجار أفضل: `delta > 0`.
 - إذا كان مساويًا: `delta == 0`.
-- إذا كان أسوأ: `delta > 0`.
+- إذا كان أسوأ: `delta < 0`.
 
 ثم:
 
 ```python
-if delta <= 0.0 or rng.random() < math.exp(-delta / temperature):
+if delta >= 0.0 or rng.random() < math.exp(delta / temperature):
 ```
 
 هذا التعبير يستخدم **التقييم القصير** (short-circuit):
 
-- إذا كان `delta <= 0`، لا يُسحب عدد عشوائي أصلًا.
-- إذا كان `delta > 0`، يُسحب `r` ويُقارن بـ`exp(-delta/T)`.
+- إذا كان `delta >= 0`، لا يُسحب عدد عشوائي أصلًا.
+- إذا كان `delta < 0`، يُسحب `r` ويُقارن بـ`exp(delta/T)`.
 
 هذا يطابق القاعدة المطلوبة تمامًا، ويجعل حالة `Delta = 0` حتمية.
 
@@ -640,11 +693,11 @@ if (
 
 | الحالة | مسافة الجار | `Delta` | `T` | الاحتمال | القرار |
 |---|---:|---:|---:|---:|---|
-| تحسن | 95 | -5 | 10 | 1 | قبول |
+| تحسن | 95 | +5 | 10 | 1 | قبول |
 | تساوٍ | 100 | 0 | 10 | 1 | قبول |
-| سوء بسيط | 102 | +2 | 10 | 0.8187 | غالبًا قبول |
-| سوء بسيط | 102 | +2 | 1 | 0.1353 | غالبًا رفض |
-| سوء كبير | 110 | +10 | 1 | 0.000045 | نادر جدًا |
+| سوء بسيط | 102 | -2 | 10 | 0.8187 | غالبًا قبول |
+| سوء بسيط | 102 | -2 | 1 | 0.1353 | غالبًا رفض |
+| سوء كبير | 110 | -10 | 1 | 0.000045 | نادر جدًا |
 
 هذا الجدول يوضح أن درجة الحرارة لا تؤثر على التحسينات أو التساوي، بل على
 الحركات الأسوأ فقط.
@@ -940,6 +993,7 @@ def tabu_search(
     seed: int | None = None,
     max_iterations: int = 100,
     tabu_tenure: int = 7,
+    stagnation_fraction: float = 0.25,
     progress_interval: int = 1,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
@@ -952,6 +1006,10 @@ max_iterations = _require_positive_integer(
     max_iterations, "max_iterations"
 )
 tabu_tenure = _require_positive_integer(tabu_tenure, "tabu_tenure")
+stagnation_fraction = _require_fraction(stagnation_fraction)
+stagnation_patience = _stagnation_patience(
+    stagnation_fraction, max_iterations
+)
 progress_interval = _require_positive_integer(
     progress_interval, "progress_interval"
 )
@@ -959,6 +1017,7 @@ progress_interval = _require_positive_integer(
 
 - `max_iterations` موجب.
 - `tabu_tenure` موجب.
+- `stagnation_fraction` بين 0 و1، والقيمة 0 تعطّل شرط التوقف.
 - `progress_interval` موجب.
 - كلها ترفض `bool` والقيم غير الصحيحة.
 
@@ -991,9 +1050,12 @@ evaluations += 1
 ### 13.5 الحلقة الخارجية
 
 ```python
+iterations_without_improvement = 0
+
 for _ in range(max_iterations):
     chosen_route = None
     chosen_distance = math.inf
+    improved = False
 
     for neighbor in swap_neighbors(current_route):
         neighbor_distance = route_distance(
@@ -1009,6 +1071,7 @@ for _ in range(max_iterations):
         if not is_tabu and neighbor_distance < best_distance:
             best_route = neighbor
             best_distance = neighbor_distance
+            improved = True
 
         # تسجيل اللقطة وإرسال callback...
 
@@ -1021,6 +1084,16 @@ for _ in range(max_iterations):
 
     current_route = chosen_route
     current_distance = chosen_distance
+
+    if improved:
+        iterations_without_improvement = 0
+    else:
+        iterations_without_improvement += 1
+        if (
+            stagnation_patience is not None
+            and iterations_without_improvement >= stagnation_patience
+        ):
+            break
 ```
 
 ### 13.6 شرح الفحص الكامل
@@ -1078,13 +1151,25 @@ if len(tabu_routes) > tabu_tenure:
 
 ### 13.10 التوقف
 
-يتوقف البحث في حالتين:
+يتوقف البحث في ثلاث حالات:
 
 1. انتهاء `max_iterations` دون نفاد الجيران المسموحين.
 2. عدم وجود أي جار مسموح في فحص كامل (`chosen_route is None`).
+3. مرور ربع عدد التكرارات دون تحسين أفضل مسافة (`stagnation_fraction`).
 
 الحالة الثانية قد تحدث نظريًا عندما تغطي `tabu_routes` كل جيران المسار
 الحالي، وذلك فقط مع `tabu_tenure` كبيرة وعدد مدن صغير.
+
+الحالة الثالثة:
+
+$$
+\text{patience} = \max\left(1, \text{round}(0.25 \times max\_iterations)\right)
+$$
+
+مع القيم الافتراضية `max_iterations = 100` يصبح السقف 25 تكرارًا. يُصفَّر
+العدّاد عند كل تحسين لأفضل مسافة، ويزيد في التكرار الذي لم يحسّنها. والغرض
+منه أن Tabu تقبل أحيانًا مسارًا أسوأ عن قصد، فقد يمر زمن طويل وأفضل مسافة
+ثابتة.
 
 ---
 
@@ -1113,7 +1198,10 @@ initial = (1, 2, 3, 4)
 ```python
 max_iterations=3
 tabu_tenure=2
+stagnation_fraction=0
 ```
+
+عُطّل شرط التوقف في هذا المثال لمتابعة الميكانيكا في كل تكرار.
 
 ### 14.2 التكرار الأول
 
@@ -1157,7 +1245,7 @@ $$
 1 + 6 \times 3 = 19
 $$
 
-تقييمًا. إذا لم يكن هناك مسار أفضل، يتوقف البحث بعد `max_iterations`.
+تقييمًا. وبتعطيل شرط التوقف فقط تُنفَّذ التكرارات الثلاثة كاملة.
 
 ### 14.6 مثال انتهاء المدة
 
@@ -1172,14 +1260,23 @@ $$
 
 ### 14.7 عدد التقييمات على البيانات الحقيقية
 
-المسار الحقيقي له 171 جارًا. مع القيم الافتراضية:
+المسار الحقيقي له 171 جارًا. مع القيم الافتراضية السقف النظري:
 
 $$
 1 + 171 \times 100 = 17101
 $$
 
-تقييمًا، إذا لم يتوقف البحث مبكرًا. هذا أكبر بكثير من SA الافتراضي (2701)،
-لأن Tabu يفحص الجوار كاملًا في كل تكرار.
+تقييمًا. هذا أكبر بكثير من SA الافتراضي (2701)، لأن Tabu يفحص الجوار كاملًا
+في كل تكرار.
+
+عمليًّا يتوقف البحث قبل ذلك بشرط عدم التحسن. القياس على البيانات الحقيقية:
+
+| البذرة | بلا شرط توقف | مع `stagnation_fraction = 0.25` | التوفير |
+|---|---:|---:|---:|
+| `42` | 17101 تقييمًا / 2409.42 كم | 10603 تقييمًا (62 تكرارًا) / 2409.42 كم | 38% |
+| `2026` | 17101 تقييمًا / 2648.26 كم | 9577 تقييمًا (56 تكرارًا) / 2648.26 كم | 44% |
+
+أفضل مسافة لم تتغير في الحالتين؛ التوقف يوفّر الوقت فقط.
 
 ## 15. مقارنة الخوارزميات
 
@@ -1189,13 +1286,13 @@ $$
 |---|---|---|
 | استراتيجية الاختيار | جار تبديل عشوائي واحد | أفضل جار مسموح في الجوار الكامل |
 | تقييم الجيران | جار واحد لكل خطوة | 171 جارًا لكل تكرار |
-| قبول الأسوأ | باحتمال `exp(-Delta/T)` | دائمًا إذا كان أفضل جار مسموح |
+| قبول الأسوأ | باحتمال `exp(Delta/T)` | دائمًا إذا كان أفضل جار مسموح |
 | الذاكرة | درجة حرارة تبرد تدريجيًا | قائمة FIFO للمسارات المغادرة الأخيرة |
 | تجنب الدوران | احتمالي وغير مباشر | مباشر عبر منع العودة للمسارات الأخيرة |
 | الطموح | لا يوجد | لا يوجد (النسخة الأساسية) |
 | العشوائية | في اختيار الجار والقبول | فقط في توليد المسار الابتدائي |
-| التوقف | `T` تصل إلى الحد الأدنى | `max_iterations` أو لا حركة مسموحة |
-| عدد التقييمات الافتراضي | 2701 | 17101 |
+| التوقف | `T` تصل إلى الحد الأدنى | ربع التكرارات بلا تحسين أو `max_iterations` أو لا حركة مسموحة |
+| عدد التقييمات الافتراضي | 2701 | 17101 كحد أعلى، ونحو 9600–10600 عمليًّا |
 | النتيجة النهائية | أفضل مسار تم تقييمه | أفضل مسار تم تقييمه |
 
 ### 15.2 مقارنة الخوارزميات الخمس
@@ -1787,7 +1884,7 @@ assert first.history == second.history
 - قبول `Delta = 0` دائمًا.
 - رفض الجار الأسوأ عند underflow.
 - قبول الجار الأسوأ عند حرارة عالية جدًا.
-- تطابق قرار القبول مع `exp(-Delta/T)`.
+- تطابق قرار القبول مع `exp(Delta/T)`.
 - التبريد الهندسي وعدد التقييمات.
 - تغيير جار واحد فقط في كل خطوة.
 - تطابق آخر لقطة مع النتيجة.

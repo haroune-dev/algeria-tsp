@@ -7,7 +7,7 @@ import random
 import time
 from collections import deque
 from collections.abc import Callable, Sequence
-from numbers import Integral
+from numbers import Integral, Real
 
 import numpy as np
 
@@ -25,39 +25,20 @@ def tabu_search(
     seed: int | None = None,
     max_iterations: int = 100,
     tabu_tenure: int = 7,
+    stagnation_fraction: float = 0.25,
     progress_interval: int = 1,
+    report_improvements: bool = False,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
-    """Run Tabu Search with a FIFO list of recently visited routes.
-
-    The search starts from *initial_route*, or from a reproducible random route
-    when it is omitted. Each iteration evaluates the complete swap neighborhood
-    and accepts the best neighbor that is not in the tabu list, even when it is
-    worse than the current route. The list stores the most recently departed
-    routes in FIFO order, so the search cannot immediately return to one of
-    them.
-
-    Args:
-        cities: All cities, including Algiers.
-        distance_matrix: Precomputed distances indexed by city IDs.
-        initial_route: Optional valid route of non-Algiers city IDs. A random
-            route is generated when this is ``None``.
-        seed: Seed for the local random generator used only when the initial
-            route is generated. It is stored in the returned result.
-        max_iterations: Positive maximum number of accepted-move iterations.
-        tabu_tenure: Positive number of recently departed routes kept tabu.
-        progress_interval: Report progress every N objective evaluations. The
-            final evaluation is always reported.
-        progress_callback: Optional function receiving immutable progress
-            snapshots. It is not required to run the algorithm.
-
-    Returns:
-        A :class:`SearchResult` describing the best route found.
-    """
+    
     max_iterations = _require_positive_integer(
         max_iterations, "max_iterations"
     )
     tabu_tenure = _require_positive_integer(tabu_tenure, "tabu_tenure")
+    stagnation_fraction = _require_fraction(stagnation_fraction)
+    stagnation_patience = _stagnation_patience(
+        stagnation_fraction, max_iterations
+    )
     progress_interval = _require_positive_integer(
         progress_interval, "progress_interval"
     )
@@ -88,13 +69,18 @@ def tabu_search(
         best_distance=best_distance,
     )
     history.append(progress)
-    if progress_callback is not None and evaluations % progress_interval == 0:
+    if progress_callback is not None and (
+        evaluations % progress_interval == 0 or report_improvements
+    ):
         progress_callback(progress)
         last_reported_evaluation = evaluations
+
+    iterations_without_improvement = 0
 
     for _ in range(max_iterations):
         chosen_route: tuple[int, ...] | None = None
         chosen_distance = math.inf
+        improved = False
 
         for neighbor in swap_neighbors(current_route):
             neighbor_distance = route_distance(
@@ -108,9 +94,13 @@ def tabu_search(
                 chosen_route = neighbor
                 chosen_distance = neighbor_distance
 
-            if not is_tabu and neighbor_distance < best_distance:
+            best_improved = (
+                not is_tabu and neighbor_distance < best_distance
+            )
+            if best_improved:
                 best_route = neighbor
                 best_distance = neighbor_distance
+                improved = True
 
             progress = SearchProgress(
                 evaluation=evaluations,
@@ -140,6 +130,16 @@ def tabu_search(
         current_route = chosen_route
         current_distance = chosen_distance
 
+        if improved:
+            iterations_without_improvement = 0
+        else:
+            iterations_without_improvement += 1
+            if (
+                stagnation_patience is not None
+                and iterations_without_improvement >= stagnation_patience
+            ):
+                break
+
     # The final evaluation is reported even when it is not on an interval.
     if (
         progress_callback is not None
@@ -158,6 +158,29 @@ def tabu_search(
         elapsed_seconds=elapsed_seconds,
         seed=seed,
     )
+def _require_fraction(value: object) -> float:
+    """Return *value* as a float, or raise ValueError unless 0 <= value < 1."""
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not math.isfinite(value)
+        or not 0.0 <= value < 1.0
+    ):
+        raise ValueError(
+            f"stagnation_fraction must be a number in [0, 1); got {value!r}."
+        )
+    return float(value)
+
+
+def _stagnation_patience(
+    stagnation_fraction: float, max_iterations: int
+) -> int | None:
+    """Return how many iterations without improvement stop the search."""
+    if stagnation_fraction == 0.0:
+        return None
+    return max(1, round(stagnation_fraction * max_iterations))
+
+
 def _require_positive_integer(value: object, name: str) -> int:
     """Return *value* as an int, or raise ValueError if it is not positive."""
     if isinstance(value, bool) or not isinstance(value, Integral) or value <= 0:

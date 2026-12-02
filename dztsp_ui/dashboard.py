@@ -47,6 +47,7 @@ PARAMETER_IDS: list[str] = [
     "param-simulated_annealing-cooling_rate",
     "param-simulated_annealing-minimum_temperature",
     "param-simulated_annealing-iterations_per_temperature",
+    "param-simulated_annealing-stagnation_fraction",
     "param-tabu_search-max_iterations",
     "param-tabu_search-tabu_tenure",
     "param-genetic_algorithm-population_size",

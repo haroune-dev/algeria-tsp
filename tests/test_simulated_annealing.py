@@ -599,3 +599,114 @@ def test_simulated_annealing_on_the_real_dataset(cities, distance_matrix):
     assert result.history[-1].best_route == result.best_route
     assert result.history[-1].best_distance == result.best_distance
     assert result.best_distance <= result.history[0].current_distance
+
+
+def test_stagnation_fraction_stops_a_search_that_never_improves(
+    monkeypatch, five_cities, five_matrix
+):
+    initial = (1, 2, 3, 4)
+    equal = (2, 1, 3, 4)
+    calls = []
+    module = _install_fake_distance(
+        monkeypatch, {initial: 100.0, equal: 100.0}, calls
+    )
+    _fix_neighbor(monkeypatch, module, equal)
+
+    # Temperatures 100..1.5625 give 7 levels of 2 neighbours: budget = 15, so
+    # a fraction of 0.6 allows 9 evaluations without improvement.
+    result = module.simulated_annealing(
+        five_cities,
+        five_matrix,
+        initial_route=initial,
+        initial_temperature=100.0,
+        cooling_rate=0.5,
+        minimum_temperature=1.0,
+        iterations_per_temperature=2,
+        stagnation_fraction=0.6,
+    )
+
+    assert result.evaluations == 10
+    assert result.best_distance == pytest.approx(100.0)
+    assert result.history[-1].evaluation == result.evaluations
+
+
+def test_zero_stagnation_fraction_keeps_the_full_schedule(
+    monkeypatch, five_cities, five_matrix
+):
+    initial = (1, 2, 3, 4)
+    equal = (2, 1, 3, 4)
+    calls = []
+    module = _install_fake_distance(
+        monkeypatch, {initial: 100.0, equal: 100.0}, calls
+    )
+    _fix_neighbor(monkeypatch, module, equal)
+
+    result = module.simulated_annealing(
+        five_cities,
+        five_matrix,
+        initial_route=initial,
+        initial_temperature=100.0,
+        cooling_rate=0.5,
+        minimum_temperature=1.0,
+        iterations_per_temperature=2,
+        stagnation_fraction=0.0,
+    )
+
+    assert result.evaluations == 1 + 7 * 2
+
+
+def test_improvement_resets_the_stagnation_counter(
+    monkeypatch, five_cities, five_matrix
+):
+    initial = (1, 2, 3, 4)
+    worse = (2, 1, 3, 4)
+    better = (3, 1, 2, 4)
+    calls = []
+    module = _install_fake_distance(
+        monkeypatch, {initial: 100.0, worse: 110.0, better: 90.0}, calls
+    )
+    planned_neighbors = [worse, better]
+    position = {"index": 0}
+
+    def next_neighbor(route, rng):
+        index = position["index"]
+        position["index"] += 1
+        if index < len(planned_neighbors):
+            return planned_neighbors[index]
+        return worse
+
+    monkeypatch.setattr(module, "_random_swap_neighbor", next_neighbor)
+
+    # One evaluation without improvement, then one that improves and resets
+    # the counter, then two more without improvement: 0.15 x 15 = 2.
+    result = module.simulated_annealing(
+        five_cities,
+        five_matrix,
+        initial_route=initial,
+        initial_temperature=100.0,
+        cooling_rate=0.5,
+        minimum_temperature=1.0,
+        iterations_per_temperature=2,
+        stagnation_fraction=0.15,
+    )
+
+    assert result.evaluations == 5
+    assert result.best_distance == pytest.approx(90.0)
+
+
+@pytest.mark.parametrize(
+    "invalid_value",
+    [1.0, -0.2, 2, float("inf"), float("nan"), True, "0.5"],
+)
+def test_invalid_stagnation_fraction_is_rejected(
+    five_cities, five_matrix, invalid_value
+):
+    with pytest.raises(
+        ValueError, match="stagnation_fraction must be a number in"
+    ):
+        simulated_annealing(
+            five_cities,
+            five_matrix,
+            initial_route=(1, 2, 3, 4),
+            stagnation_fraction=invalid_value,
+        )

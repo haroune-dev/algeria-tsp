@@ -391,15 +391,15 @@ The initial route is evaluated first. Then, at every step:
 1. Choose two different route positions uniformly at random and swap them to
    build one candidate neighbor.
 2. Evaluate the candidate with `route_distance()`.
-3. Compute the change in objective value:
+3. Compute the gain in objective value:
 
 $$
-\Delta = D(R_{\text{candidate}}) - D(R_{\text{current}})
+\Delta = D(R_{\text{current}}) - D(R_{\text{candidate}})
 $$
 
-4. Accept the candidate when `Delta <= 0`, which includes both improving and
-   equal-cost moves. When `Delta > 0`, draw `r` uniformly from `[0, 1)` and
-   accept only when `r < exp(-Delta / T)`.
+4. Accept the candidate when `Delta >= 0`, which includes both improving and
+   equal-cost moves. When `Delta < 0`, draw `r` uniformly from `[0, 1)` and
+   accept only when `r < exp(Delta / T)`.
 5. Update the best route only when the accepted candidate is **strictly**
    shorter than the best route found so far.
 6. After `iterations_per_temperature` candidates, cool geometrically:
@@ -411,20 +411,23 @@ $$
 7. Stop when the next temperature would be at or below
    `minimum_temperature`. The last level above the threshold is still fully
    evaluated.
+8. Optionally stop earlier when `stagnation_fraction × budget` consecutive
+   evaluations bring no improvement, with
+   `budget = 1 + levels × iterations_per_temperature`.
 
 The acceptance probability is therefore:
 
 $$
 P(\text{accept}) =
 \begin{cases}
-1, & \Delta \le 0,\\
-e^{-\Delta/T}, & \Delta > 0.
+1, & \Delta \ge 0,\\
+e^{\Delta/T}, & \Delta < 0.
 \end{cases}
 $$
 
 ### Numerical example
 
-Suppose a candidate is 2 km longer than the current route (`Delta = 2`) and the
+Suppose a candidate is 2 km longer than the current route (`Delta = -2`) and the
 temperature is `T = 1`:
 
 $$
@@ -444,12 +447,14 @@ search into a local improvement search.
 | `cooling_rate` | `0.95` | Geometric factor `alpha` |
 | `minimum_temperature` | `0.1` | Stop when the next level reaches this value |
 | `iterations_per_temperature` | `20` | Candidates evaluated at each level |
+| `stagnation_fraction` | `None` | Share of the planned evaluations allowed without improvement; `0`/`None` disables the early stop |
 | `seed` | `None` | Local `random.Random(seed)` for swap selection |
 | `progress_interval` | `1` | Callback batching interval |
 
 All temperatures must be finite and positive, `0 < cooling_rate < 1`, and
 `minimum_temperature` must be strictly lower than `initial_temperature`.
-Iteration counts must be positive integers. A defensive check also stops cooling
+Iteration counts must be positive integers, and `stagnation_fraction` must be
+in `[0, 1)` (or `None` to disable it). A defensive check also stops cooling
 if floating-point multiplication underflows to zero or no longer changes the
 temperature, so the loop cannot spin forever.
 
@@ -535,8 +540,9 @@ removed (`popleft()`).
 5. Accept that neighbor even when it is worse than the current route, then add
    the departed route to `tabu_routes` and expire the oldest route if the list
    length exceeds `tabu_tenure`.
-6. Stop after `max_iterations` accepted moves, or earlier when every neighbor
-   is in `tabu_routes`.
+6. Stop after `max_iterations` accepted moves, earlier when a quarter of the
+   iterations pass without improving the best route, or when every neighbor is
+   in `tabu_routes`.
 7. Track the best route separately; accepting worse moves may worsen the current
    route, but the best distance never increases.
 
@@ -546,18 +552,21 @@ removed (`popleft()`).
 |---|---:|---|
 | `max_iterations` | `100` | Maximum number of accepted-move iterations |
 | `tabu_tenure` | `7` | Number of recently departed routes kept tabu |
+| `stagnation_fraction` | `0.25` | Share of iterations allowed without improving the best route; `0` disables the check |
 | `seed` | `None` | Local `random.Random(seed)` for the initial route only |
 | `progress_interval` | `1` | Callback batching interval |
 
-With no early termination, one iteration evaluates all 171 neighbors, so the
-default run performs:
+One iteration evaluates all 171 neighbors, so the theoretical ceiling is:
 
 $$
 1 + 171 \times 100 = 17101
 $$
 
-objective evaluations. Early termination when the whole neighborhood is tabu can
-reduce this count.
+objective evaluations. The run stops earlier in practice: after a quarter of the
+iterations (`25` with the default `100`) pass without improving the best route.
+On the real dataset that ends the search after `56`–`62` iterations (`9577`–
+`10603` evaluations) with the same best distance as the full run. Early
+termination when the whole neighborhood is tabu can reduce the count further.
 
 ### Example usage
 
@@ -724,7 +733,7 @@ seed and parameters reproduce the same run.
 |---|---|---|---|---|---|
 | Search unit | One route | One route | One route | One route | Whole population |
 | Neighborhood use | First improving swap | Complete swap scan | One random swap per step | Complete swap scan | Population-wide recombination |
-| Accepts worse moves | No | No | Yes, with probability `exp(-Delta/T)` | Yes, best admissible | No explicit rule; selection may lose good routes |
+| Accepts worse moves | No | No | Yes, with probability `exp(Delta/T)` | Yes, best admissible | No explicit rule; selection may lose good routes |
 | Memory / guidance | None | None | Temperature schedule | FIFO tabu list of recent routes | Fitness, roulette selection, OX, swap mutation |
 | Tie handling | First improving | First best | Not applicable | First best admissible | First interval in population order |
 | Main stopping rule | No improving neighbor | No strictly better neighbor | Temperature threshold | `max_iterations` or no admissible move | `generations` |
@@ -847,7 +856,7 @@ conditions, evaluation counting, history consistency, callbacks, seed
 reproducibility, explicit initial routes, and end-to-end runs on the real data.
 The Simulated Annealing tests additionally cover the acceptance rule for
 improving, equal, and worsening candidates, high- and low-temperature behavior,
-the exact `exp(-Delta/T)` boundary, geometric cooling and evaluation counts,
+the exact `exp(Delta/T)` boundary, geometric cooling and evaluation counts,
 one-swap transitions, parameter validation, callbacks, reproducibility, and the
 real dataset. The Tabu Search tests cover complete neighborhood scans,
 best-admissible selection, tie order, worse-move acceptance, tabu blocking,

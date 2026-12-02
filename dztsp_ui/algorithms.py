@@ -182,6 +182,19 @@ ALGORITHM_SPECS: tuple[AlgorithmSpec, ...] = (
                 step=1,
                 help_text="Random neighbours evaluated at each temperature level.",
             ),
+            ParameterSpec(
+                key="stagnation_fraction",
+                label="Stagnation fraction",
+                kind="float",
+                default=0.2,
+                minimum=0.0,
+                maximum=0.9,
+                step=0.05,
+                help_text=(
+                    "Share of the planned evaluations allowed without an "
+                    "improvement; 0 disables the early stop."
+                ),
+            ),
         ),
         estimate_evaluations=_estimate_simulated_annealing,
     ),
