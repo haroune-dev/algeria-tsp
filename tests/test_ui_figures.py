@@ -261,6 +261,47 @@ def test_convergence_figure_final_point_is_marked():
     assert marker_trace.y[0] == 4.0
 
 
+def test_convergence_figure_keeps_every_best_distance_change():
+    changes = {11: 990.0, 12: 970.0, 300: 940.0, 1000: 900.0}
+    best_distance = 1000.0
+    points = []
+    for evaluation in range(1, 1001):
+        best_distance = changes.get(evaluation, best_distance)
+        points.append(
+            SearchProgress(
+                evaluation=evaluation,
+                current_route=(1, 2, 3),
+                current_distance=best_distance,
+                best_route=(1, 2, 3),
+                best_distance=best_distance,
+            )
+        )
+
+    figure = convergence_figure(tuple(points))
+    drawn = set(figure.data[0].x)
+
+    assert all(evaluation in drawn for evaluation in changes)
+    assert len(figure.data[0].x) <= CONVERGENCE_MAX_POINTS
+
+
+def test_convergence_figure_respects_budget_when_last_change_is_not_final():
+    points = [
+        SearchProgress(
+            evaluation=evaluation,
+            current_route=(1, 2, 3),
+            current_distance=1000.0 - min(evaluation, 500),
+            best_route=(1, 2, 3),
+            best_distance=1000.0 - min(evaluation, 500),
+        )
+        for evaluation in range(1, 1001)
+    ]
+
+    figure = convergence_figure(tuple(points))
+
+    assert len(figure.data[0].x) <= CONVERGENCE_MAX_POINTS
+    assert figure.data[0].x[-1] == 1000
+
+
 def _long_history(count: int) -> tuple[SearchProgress, ...]:
     return tuple(
         SearchProgress(

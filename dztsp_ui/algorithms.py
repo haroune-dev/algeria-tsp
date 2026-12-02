@@ -70,6 +70,7 @@ class AlgorithmSpec:
         Callable[[Mapping[str, int | float], int], int | None] | None
     ) = None
     default_progress_interval: int = 1
+    reports_improvements: bool = True
 
 
 def _estimate_simulated_annealing(
@@ -270,6 +271,7 @@ ALGORITHM_SPECS: tuple[AlgorithmSpec, ...] = (
         ),
         progress_unit="generation",
         estimate_evaluations=_estimate_genetic,
+        reports_improvements=False,
     ),
 )
 
@@ -286,8 +288,8 @@ def build_algorithm_kwargs(
     """Validate dashboard values and build keyword arguments for *spec*.
 
     Only actual algorithm parameters are returned, plus the common ``seed``
-    and the callback-only ``progress_interval``. No mathematical setting is
-    changed by the interface.
+    and the callback-only ``progress_interval`` and ``report_improvements``.
+    No mathematical setting is changed by the interface.
     """
     kwargs: dict[str, Any] = {}
 
@@ -306,6 +308,8 @@ def build_algorithm_kwargs(
         raw_values.get("seed_mode", raw_values.get("seed"))
     )
     kwargs["progress_interval"] = progress_interval_for(spec, kwargs, city_count)
+    if spec.reports_improvements:
+        kwargs["report_improvements"] = True
 
     if spec.key == "simulated_annealing":
         if kwargs["minimum_temperature"] >= kwargs["initial_temperature"]:

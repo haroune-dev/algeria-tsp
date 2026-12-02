@@ -204,6 +204,23 @@ def test_progress_interval_for_tabu_is_greater_than_one():
     assert interval <= 200
 
 
+def test_build_kwargs_requests_improvement_snapshots_for_all_but_ga():
+    for key in (
+        "random_search",
+        "local_search",
+        "hill_climbing",
+        "simulated_annealing",
+        "tabu_search",
+    ):
+        kwargs = build_algorithm_kwargs(SPECS_BY_KEY[key], {}, CITY_COUNT)
+        assert kwargs["report_improvements"] is True
+
+    kwargs = build_algorithm_kwargs(
+        SPECS_BY_KEY["genetic_algorithm"], {}, CITY_COUNT
+    )
+    assert "report_improvements" not in kwargs
+
+
 def test_estimated_total_evaluations_formulas():
     spec = SPECS_BY_KEY["genetic_algorithm"]
     values = {

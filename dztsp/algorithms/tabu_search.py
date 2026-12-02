@@ -111,9 +111,9 @@ def tabu_search(
             )
             history.append(progress)
 
-            if (
-                progress_callback is not None
-                and evaluations % progress_interval == 0
+            if progress_callback is not None and (
+                evaluations % progress_interval == 0
+                or (report_improvements and best_improved)
             ):
                 progress_callback(progress)
                 last_reported_evaluation = evaluations

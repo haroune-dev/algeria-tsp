@@ -23,32 +23,9 @@ def hill_climbing(
     initial_route: Sequence[int] | None = None,
     seed: int | None = None,
     progress_interval: int = 1,
+    report_improvements: bool = False,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
-    """Run Hill Climbing with best-improvement (steepest-descent) swap moves.
-
-    The search starts from *initial_route*, or from a reproducible random route
-    when it is omitted. Each iteration evaluates the complete swap neighborhood
-    of the current route, selects the first neighbor with the smallest distance,
-    and accepts it only if it is strictly shorter than the current route. The
-    algorithm stops when the complete neighborhood contains no strict
-    improvement.
-
-    Args:
-        cities: All cities, including Algiers.
-        distance_matrix: Precomputed distances indexed by city IDs.
-        initial_route: Optional valid route of non-Algiers city IDs. A random
-            route is generated when this is ``None``.
-        seed: Seed for the local random generator used only when the initial
-            route is generated. It is stored in the returned result.
-        progress_interval: Report progress every N objective evaluations. The
-            final evaluation is always reported.
-        progress_callback: Optional function receiving immutable progress
-            snapshots. It is not required to run the algorithm.
-
-    Returns:
-        A :class:`SearchResult` describing the final local optimum.
-    """
     progress_interval = _require_positive_integer(
         progress_interval, "progress_interval"
     )
@@ -78,7 +55,9 @@ def hill_climbing(
         best_distance=best_distance,
     )
     history.append(progress)
-    if progress_callback is not None and evaluations % progress_interval == 0:
+    if progress_callback is not None and (
+        evaluations % progress_interval == 0 or report_improvements
+    ):
         progress_callback(progress)
         last_reported_evaluation = evaluations
 
@@ -97,7 +76,8 @@ def hill_climbing(
                 best_neighbor_route = neighbor
                 best_neighbor_distance = neighbor_distance
 
-            if neighbor_distance < best_distance:
+            improved = neighbor_distance < best_distance
+            if improved:
                 best_route = neighbor
                 best_distance = neighbor_distance
 
@@ -110,9 +90,9 @@ def hill_climbing(
             )
             history.append(progress)
 
-            if (
-                progress_callback is not None
-                and evaluations % progress_interval == 0
+            if progress_callback is not None and (
+                evaluations % progress_interval == 0
+                or (report_improvements and improved)
             ):
                 progress_callback(progress)
                 last_reported_evaluation = evaluations

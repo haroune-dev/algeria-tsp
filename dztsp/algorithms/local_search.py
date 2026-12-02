@@ -1,5 +1,3 @@
-"""Local Search using the first-improvement strategy on swap neighbors."""
-
 from __future__ import annotations
 
 import random
@@ -22,31 +20,9 @@ def local_search(
     initial_route: Sequence[int] | None = None,
     seed: int | None = None,
     progress_interval: int = 1,
+    report_improvements: bool = False,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
-    """Run Local Search with first-improvement swap moves.
-
-    The search starts from *initial_route*, or from a reproducible random route
-    when it is omitted. Each iteration scans the current route's swap neighbors
-    in a fixed order and accepts the first neighbor that is strictly shorter.
-    After accepting a move, the scan restarts from the new route. The algorithm
-    stops when a complete scan finds no improving neighbor.
-
-    Args:
-        cities: All cities, including Algiers.
-        distance_matrix: Precomputed distances indexed by city IDs.
-        initial_route: Optional valid route of non-Algiers city IDs. A random
-            route is generated when this is ``None``.
-        seed: Seed for the local random generator used only when the initial
-            route is generated. It is stored in the returned result.
-        progress_interval: Report progress every N objective evaluations. The
-            final evaluation is always reported.
-        progress_callback: Optional function receiving immutable progress
-            snapshots. It is not required to run the algorithm.
-
-    Returns:
-        A :class:`SearchResult` describing the final local optimum.
-    """
     progress_interval = _require_positive_integer(
         progress_interval, "progress_interval"
     )
@@ -74,7 +50,9 @@ def local_search(
         best_distance=current_distance,
     )
     history.append(progress)
-    if progress_callback is not None and evaluations % progress_interval == 0:
+    if progress_callback is not None and (
+        evaluations % progress_interval == 0 or report_improvements
+    ):
         progress_callback(progress)
         last_reported_evaluation = evaluations
 
@@ -102,9 +80,9 @@ def local_search(
             )
             history.append(progress)
 
-            if (
-                progress_callback is not None
-                and evaluations % progress_interval == 0
+            if progress_callback is not None and (
+                evaluations % progress_interval == 0
+                or (report_improvements and improved)
             ):
                 progress_callback(progress)
                 last_reported_evaluation = evaluations

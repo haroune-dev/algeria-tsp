@@ -1,5 +1,3 @@
-"""Random Search for the closed-tour Traveling Salesman Problem."""
-
 from __future__ import annotations
 
 import math
@@ -22,29 +20,9 @@ def random_search(
     *,
     seed: int | None = None,
     progress_interval: int = 1,
+    report_improvements: bool = False,
     progress_callback: Callable[[SearchProgress], None] | None = None,
 ) -> SearchResult:
-    """Run Random Search for exactly *max_iterations* route evaluations.
-
-    Each iteration generates one random valid route, evaluates its complete
-    closed-tour distance, and keeps it only if it is strictly shorter than the
-    best route found so far.
-
-    Args:
-        cities: All cities, including Algiers.
-        distance_matrix: Precomputed distances indexed by city IDs.
-        max_iterations: Positive number of routes to evaluate.
-        seed: Optional seed for a local random number generator. Using the same
-            seed, cities, and iteration count produces the same search.
-        progress_interval: Report progress every N evaluations. The final
-            evaluation is always reported.
-        progress_callback: Optional function receiving an immutable progress
-            snapshot. It is not required to run the algorithm.
-
-    Returns:
-        A :class:`SearchResult` with the best route, convergence history, and
-        execution details.
-    """
     max_iterations = _require_positive_integer(max_iterations, "max_iterations")
     progress_interval = _require_positive_integer(
         progress_interval, "progress_interval"
@@ -61,11 +39,11 @@ def random_search(
         route = random_route(cities, rng)
         distance = route_distance(route, cities, distance_matrix)
 
-        if distance < best_distance:
+        improved = distance < best_distance
+        if improved:
             best_distance = distance
             best_route = route
 
-        # The first evaluation always replaces infinity, so the best route exists.
         assert best_route is not None
 
         progress = SearchProgress(
@@ -78,7 +56,9 @@ def random_search(
         history.append(progress)
 
         if progress_callback is not None and (
-            evaluation % progress_interval == 0 or evaluation == max_iterations
+            evaluation % progress_interval == 0
+            or evaluation == max_iterations
+            or (report_improvements and improved)
         ):
             progress_callback(progress)
 

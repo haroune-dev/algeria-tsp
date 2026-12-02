@@ -369,23 +369,47 @@ def _display_history(
     history: Sequence[SearchProgress],
     max_points: int = CONVERGENCE_MAX_POINTS,
 ) -> tuple[SearchProgress, ...]:
-    """Return a bounded, evenly spaced view of the run history.
+    """Return a bounded view of the run history that keeps every improvement.
 
-    The first and last records are always kept: the first anchors the curve
-    and the last carries the current best distance and marker. Every record
-    in between is sampled on a uniform stride, which is enough to show the
-    convergence trend without serializing tens of thousands of points.
+    The first and last records are always kept, and every record where
+    ``best_distance`` changed is kept at its real evaluation. The remaining
+    budget is filled with evenly spaced samples, so the curve stays bounded
+    without moving or merging the steps of the best-so-far distance.
     """
     total = len(history)
     if total <= max_points:
         return tuple(history)
+    if max_points <= 1:
+        return (history[0],)
 
-    step = (total - 1) / (max_points - 1)
-    indices = sorted(
-        {min(total - 1, round(index * step)) for index in range(max_points)}
-    )
-    indices[-1] = total - 1
-    return tuple(history[index] for index in indices)
+    change_indices = [0]
+    for index in range(1, total):
+        if history[index].best_distance != history[index - 1].best_distance:
+            change_indices.append(index)
+
+    if len(change_indices) >= max_points:
+        # Reserve one slot for the final record so the budget is never
+        # exceeded even when every evaluation improves the best distance.
+        keep = max_points - 1
+        if keep == 1:
+            indices = {change_indices[0]}
+        else:
+            step = (len(change_indices) - 1) / (keep - 1)
+            indices = {
+                change_indices[round(index * step)]
+                for index in range(keep)
+            }
+        indices.add(total - 1)
+        return tuple(history[index] for index in sorted(indices))
+
+    indices = set(change_indices)
+    indices.add(total - 1)
+    remaining = max_points - len(indices)
+    if remaining > 0:
+        step = (total - 1) / (remaining + 1)
+        for sample in range(1, remaining + 1):
+            indices.add(min(total - 1, round(sample * step)))
+    return tuple(history[index] for index in sorted(indices))
 
 
 def convergence_figure(
