@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pandas as pd
 
-# Resolve the dataset relative to this file so the loader works from any cwd.
 DEFAULT_CSV_PATH = (
     Path(__file__).resolve().parent.parent / "data" / "algeria_20_cities_xy.csv"
 )
@@ -20,12 +19,6 @@ ALGIERS_NAME = "Algiers"
 
 @dataclass(frozen=True)
 class City:
-    """A city and its coordinates.
-
-    ``x_km`` and ``y_km`` are the projected coordinates used for all distances.
-    ``lat`` and ``lon`` are kept for display and future map visualisation.
-    """
-
     id: int
     name: str
     lat: float
@@ -35,12 +28,6 @@ class City:
 
 
 def load_cities(csv_path: str | Path | None = None) -> list[City]:
-    """Load the 20 cities from *csv_path* in their original row order.
-
-    City IDs are assigned from row order (0-based), so the same dataset always
-    produces the same IDs. Raises ``FileNotFoundError`` if the file is missing
-    and ``ValueError`` if its contents are invalid.
-    """
     path = Path(csv_path) if csv_path is not None else DEFAULT_CSV_PATH
 
     if not path.is_file():
@@ -116,7 +103,6 @@ def load_cities(csv_path: str | Path | None = None) -> list[City]:
 
 
 def _parse_number(value: object, column: str, path: Path, row_number: int) -> float:
-    """Convert one CSV field to a finite float, or raise a clear ValueError."""
     text = str(value).strip()
     if not text:
         raise ValueError(f"{path}, row {row_number}: missing value for {column!r}.")

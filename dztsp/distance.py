@@ -11,17 +11,9 @@ from .data_loader import City
 
 
 def euclidean_distance(city_a: City, city_b: City) -> float:
-    """Return the Euclidean distance in kilometers between two cities."""
     return math.hypot(city_a.x_km - city_b.x_km, city_a.y_km - city_b.y_km)
 
-
 def build_distance_matrix(cities: Sequence[City]) -> np.ndarray:
-    """Build the symmetric N x N distance matrix once and return it.
-
-    ``matrix[i, j]`` is the distance from the city whose ID is ``i`` to the city
-    whose ID is ``j``. IDs must be unique and contiguous from 0 to N-1, which is
-    guaranteed by :func:`dztsp.data_loader.load_cities`.
-    """
     if not cities:
         raise ValueError("At least one city is required to build a distance matrix.")
 

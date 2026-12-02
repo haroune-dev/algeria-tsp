@@ -149,7 +149,6 @@ def simulated_annealing(
             break
         temperature = next_temperature
 
-    # The final evaluation is reported even when it is not on an interval.
     if (
         progress_callback is not None
         and last_reported_evaluation != evaluations

@@ -89,12 +89,6 @@ def route_distance(
     cities: Sequence[City],
     distance_matrix: np.ndarray,
 ) -> float:
-    """Return the total closed-tour distance in kilometers.
-
-    The sum includes every leg from Algiers through the route and the mandatory
-    return leg from the last city back to Algiers. The precomputed matrix is
-    used for all lookups.
-    """
     validate_route(route, cities)
 
     size = len(cities)
@@ -116,11 +110,6 @@ def random_route(
     cities: Sequence[City],
     rng: random.Random | None = None,
 ) -> tuple[int, ...]:
-    """Return a random valid permutation of the non-Algiers city IDs.
-
-    Pass a seeded ``random.Random`` instance for reproducible routes. This is a
-    route-generation utility, not the Random Search algorithm.
-    """
     ids = list(non_algiers_ids(cities))
     generator = rng if rng is not None else random.Random()
     generator.shuffle(ids)
