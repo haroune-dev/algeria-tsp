@@ -166,6 +166,14 @@ def test_build_kwargs_accepts_typed_simulated_annealing_values():
     assert kwargs["initial_temperature"] == 200.0
     assert kwargs["cooling_rate"] == 0.9
     assert kwargs["minimum_temperature"] == 0.05
+    assert kwargs["stagnation_fraction"] == 0.25
+
+
+def test_simulated_annealing_hides_stagnation_fraction_and_uses_quarter_budget():
+    spec = SPECS_BY_KEY["simulated_annealing"]
+    assert "stagnation_fraction" not in [p.key for p in spec.parameters]
+    kwargs = build_algorithm_kwargs(spec, {}, CITY_COUNT)
+    assert kwargs["stagnation_fraction"] == 0.25
 
 
 def test_build_kwargs_accepts_probabilities_off_the_old_step_grid():

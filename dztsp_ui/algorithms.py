@@ -37,6 +37,7 @@ SEED_MODES: dict[str, int | None] = {
 TARGET_PROGRESS_FRAMES = 180
 DEFAULT_LOCAL_PROGRESS_INTERVAL = 10
 RANDOM_SEARCH_DEFAULT_ITERATIONS = 500
+SIMULATED_ANNEALING_STAGNATION_FRACTION = 0.25
 
 
 @dataclass(frozen=True)
@@ -183,19 +184,6 @@ ALGORITHM_SPECS: tuple[AlgorithmSpec, ...] = (
                 step=1,
                 help_text="Random neighbours evaluated at each temperature level.",
             ),
-            ParameterSpec(
-                key="stagnation_fraction",
-                label="Stagnation fraction",
-                kind="float",
-                default=0.2,
-                minimum=0.0,
-                maximum=0.9,
-                step=0.05,
-                help_text=(
-                    "Share of the planned evaluations allowed without an "
-                    "improvement; 0 disables the early stop."
-                ),
-            ),
         ),
         estimate_evaluations=_estimate_simulated_annealing,
     ),
@@ -316,6 +304,7 @@ def build_algorithm_kwargs(
             raise ValueError(
                 "Minimum temperature must be lower than initial temperature."
             )
+        kwargs["stagnation_fraction"] = SIMULATED_ANNEALING_STAGNATION_FRACTION
     return kwargs
 
 

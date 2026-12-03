@@ -5,7 +5,7 @@ from __future__ import annotations
 from dztsp import load_cities, build_distance_matrix, expand_route
 from dztsp_ui.algorithms import SPECS_BY_KEY
 from dztsp_ui.controller import DashboardController
-from dztsp_ui.dashboard import _pane_style, _render, create_app
+from dztsp_ui.dashboard import PARAMETER_IDS, _pane_style, _render, create_app
 from dztsp_ui.layout import parameter_control, route_order_panel, stat_cards
 
 CITIES = load_cities()
@@ -170,3 +170,11 @@ def test_stats_row_has_only_the_global_metrics():
     labels = [card.children[0].children for card in cards]
 
     assert labels == ["Evaluations", "Elapsed", "Progress"]
+
+
+def test_simulated_annealing_stagnation_fraction_is_hidden_from_ui():
+    app = create_app()
+    layout_str = str(app.layout)
+    assert "param-simulated_annealing-stagnation_fraction" not in PARAMETER_IDS
+    assert "param-simulated_annealing-stagnation_fraction" not in layout_str
+    assert "Stagnation fraction" not in layout_str
