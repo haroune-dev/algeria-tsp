@@ -815,15 +815,15 @@ SESSION_CONTROLLERS: dict[str, DashboardController] = {}
 
 | الملف | العدد | التركيز |
 |---|---:|---|
-| `tests/test_ui_algorithms.py` | 18 | السجل، الوسائط، التحقق، البذرة، تقدير التقييمات، فاصل التقدّم |
+| `tests/test_ui_algorithms.py` | 22 | السجل، الوسائط، التحقق، البذرة، تقدير التقييمات، فاصل التقدّم |
 | `tests/test_ui_controller.py` | 12 | الحالات، `tick`، `playhead`، السرعة، الملخّص، إعادة الإنتاج |
-| `tests/test_ui_dashboard.py` | 5 | بناء التطبيق، الـcallbacks، الجلسات |
+| `tests/test_ui_dashboard.py` | 12 | بناء التطبيق، الـcallbacks، الجلسات |
 | `tests/test_ui_execution.py` | 8 | الخيط، الإيقاف المؤقت، الخطوة، الإيقاف، الأخطاء |
-| `tests/test_ui_figures.py` | 18 | traces، الأسهم، الإطار، التعليقات، مخطط التقارب |
-| **مجموع الواجهة** | **61** | |
+| `tests/test_ui_figures.py` | 21 | traces، الأسهم، الإطار، التعليقات، مخطط التقارب |
+| **مجموع الواجهة** | **75** | |
 
-وبقية الملفات من المراحل السابقة: 16 + 12 + 17 + 27 + 14 + 29 + 31 + 60 + 43
-+ 62 اختبارًا، ليصبح المجموع **372**.
+وبقية الملفات: 16 + 12 + 62 + 31 + 5 + 29 + 14 + 27 + 17 + 70 + 53 اختبارًا،
+ليصبح المجموع **411**.
 
 ### 15.2 التشغيل
 
@@ -832,7 +832,7 @@ SESSION_CONTROLLERS: dict[str, DashboardController] = {}
 ```
 
 ```text
-372 passed, 1 warning in 14.37s
+411 passed, 1 warning in 6.14s
 ```
 
 ولملف واحد:
