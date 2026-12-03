@@ -78,8 +78,8 @@ def tabu_search(
     iterations_without_improvement = 0
 
     for _ in range(max_iterations):
-        chosen_route: tuple[int, ...] | None = None
-        chosen_distance = math.inf
+        best_non_tabu_neighbor: tuple[int, ...] | None = None
+        best_non_tabu_distance = math.inf
         improved = False
 
         for neighbor in swap_neighbors(current_route):
@@ -90,9 +90,9 @@ def tabu_search(
             is_tabu = neighbor in tabu_routes
 
             # Strict comparison keeps the first of equally good neighbors.
-            if not is_tabu and neighbor_distance < chosen_distance:
-                chosen_route = neighbor
-                chosen_distance = neighbor_distance
+            if not is_tabu and neighbor_distance < best_non_tabu_distance:
+                best_non_tabu_neighbor = neighbor
+                best_non_tabu_distance = neighbor_distance
 
             best_improved = (
                 not is_tabu and neighbor_distance < best_distance
@@ -119,7 +119,7 @@ def tabu_search(
                 last_reported_evaluation = evaluations
 
         # The search stops when every neighbor is a recently visited route.
-        if chosen_route is None:
+        if best_non_tabu_neighbor is None:
             break
 
         # Remember the route being left, so an immediate return is forbidden.
@@ -127,8 +127,8 @@ def tabu_search(
         if len(tabu_routes) > tabu_tenure:
             tabu_routes.popleft()
 
-        current_route = chosen_route
-        current_distance = chosen_distance
+        current_route = best_non_tabu_neighbor
+        current_distance = best_non_tabu_distance
 
         if improved:
             iterations_without_improvement = 0
