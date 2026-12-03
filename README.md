@@ -2,6 +2,8 @@
 
 A small project for the traveling salesman problem (TSP), using 20 Algerian cities, six search algorithms, and a dashboard for watching the search run.
 
+This repository is an implementation of the assignment brief in [`Projet3_2026_2027.pdf`](Projet3_2026_2027.pdf).
+
 The tour starts in Algiers, visits each of the other 19 cities once, and returns to Algiers. Distances are calculated from the projected coordinates in `data/algeria_20_cities_xy.csv`, so the whole project works offline.
 
 ## Running the dashboard
