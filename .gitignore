@@ -16,3 +16,6 @@ htmlcov/
 .freebuff/
 screenshots/
 *.log
+
+# Personal Arabic study notes, kept locally but not tracked.
+README*_AR.md

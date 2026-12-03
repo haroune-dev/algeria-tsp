@@ -91,17 +91,6 @@ scripts/       foundation verification script
 app.py         dashboard entry point
 ```
 
-## More documentation
-
-The detailed write-ups are in Arabic:
-
-- [Foundation](README_AR.md)
-- [Random Search](README_PHASE2A_AR.md)
-- [Local Search and Hill Climbing](README_PHASE2B_AR.md)
-- [Simulated Annealing and Tabu Search](README_PHASE2C_AR.md)
-- [Dashboard](README_PHASE3_AR.md)
-- [Genetic Algorithm](README_PHASE5_AR.md)
-
 ## Status
 
 Phases 1, 2, 3, and 5 are implemented. Phase 4 (side-by-side comparison of several runs) and the final comparative analysis are not.
