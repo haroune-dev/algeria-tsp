@@ -22,28 +22,28 @@ from dztsp.data_loader import ALGIERS_NAME, City
 from dztsp.route import expand_route
 
 COLOR_BACKGROUND = "rgba(0,0,0,0)"
-COLOR_GRID = "#e8edf4"
-COLOR_AXIS = "#64748b"
-COLOR_CITY = "#334155"
-COLOR_ALGIERS = "#e11d48"
-COLOR_BEST = "#2563eb"
-COLOR_CONVERGENCE = "#059669"
-COLOR_ORDER = "#1e293b"
+COLOR_GRID = "#ebe8e0"
+COLOR_AXIS = "#666257"
+COLOR_CITY = "#2c2a25"
+COLOR_ALGIERS = "#c2410c"
+COLOR_BEST = "#0f766e"
+COLOR_CONVERGENCE = "#0f766e"
+COLOR_ORDER = "#1c1b18"
 
 CITY_MARKER_SIZE = 9
 CITY_LABEL_SIZE = 11
 ALGIERS_LABEL_SIZE = 12
 ARROW_SIZE = 15
-# A white head with a dark blue rim reads as a break in the blue route line,
+# A white head with a dark teal rim reads as a break in the route line,
 # so the direction is visible at a glance without another palette colour.
 ARROW_COLOR = "#ffffff"
-ARROW_OUTLINE = "#1e40af"
+ARROW_OUTLINE = "#115e59"
 ARROW_OUTLINE_WIDTH = 2.0
 ARROW_OFFSET_KM = 40.0
 MIN_ARROW_LEG_FRACTION = 0.04
 BEST_LINE_WIDTH = 3.2
-LABEL_BACKGROUND = "rgba(255,255,255,0.86)"
-LABEL_COLOR = "#334155"
+LABEL_BACKGROUND = "rgba(255,255,255,0.88)"
+LABEL_COLOR = "#2c2a25"
 PLOT_PADDING_KM = 28.0
 ROUTE_HOVER = "<b>%{text}</b><br>x = %{x:.1f} km<br>y = %{y:.1f} km<extra></extra>"
 
@@ -216,7 +216,7 @@ def route_figure(
             yanchor="bottom",
             y=1.0,
             x=0,
-            font=dict(size=11, color="#475569"),
+            font=dict(size=11, color="#5c584e"),
             bgcolor="rgba(255,255,255,0.88)",
             borderwidth=0,
         ),
@@ -361,7 +361,7 @@ def convergence_figure(
             xref="paper",
             yref="paper",
             showarrow=False,
-            font=dict(size=13, color="#94a3b8"),
+            font=dict(size=13, color="#8f8a7e"),
         )
         figure.update_layout(
             template="plotly_white",
@@ -407,8 +407,8 @@ def convergence_figure(
         xanchor="left",
         yanchor="bottom",
         showarrow=False,
-        font=dict(size=12, color="#047857"),
-        bgcolor="rgba(236,253,245,0.92)",
+        font=dict(size=12, color="#115e59"),
+        bgcolor="rgba(230,244,241,0.92)",
         borderpad=5,
     )
     figure.update_layout(
@@ -469,7 +469,7 @@ def convergence_patch(
         patch["layout"]["annotations"][0]["yanchor"] = "middle"
         patch["layout"]["annotations"][0]["font"] = {
             "size": 13,
-            "color": "#94a3b8",
+            "color": "#8f8a7e",
         }
         patch["layout"]["annotations"][0]["bgcolor"] = "rgba(0,0,0,0)"
         patch["layout"]["annotations"][0]["borderpad"] = 0
@@ -496,10 +496,10 @@ def convergence_patch(
     patch["layout"]["annotations"][0]["yanchor"] = "bottom"
     patch["layout"]["annotations"][0]["font"] = {
         "size": 12,
-        "color": "#047857",
+        "color": "#115e59",
     }
     patch["layout"]["annotations"][0]["bgcolor"] = (
-        "rgba(236,253,245,0.92)"
+        "rgba(230,244,241,0.92)"
     )
     patch["layout"]["annotations"][0]["borderpad"] = 5
     patch["layout"]["xaxis"]["range"] = [
@@ -519,7 +519,7 @@ def _convergence_line(
         mode="lines",
         line=dict(color=COLOR_CONVERGENCE, width=2.4, shape="hv"),
         fill="tozeroy",
-        fillcolor="rgba(5,150,105,0.08)",
+        fillcolor="rgba(15,118,110,0.08)",
         name="Best so far",
         hovertemplate=(
             "Evaluation %{x:,}<br>Best %{y:,.2f} km<extra></extra>"
@@ -553,7 +553,7 @@ def _empty_convergence_line() -> go.Scatter:
         mode="lines",
         line=dict(color=COLOR_CONVERGENCE, width=2.4, shape="hv"),
         fill="tozeroy",
-        fillcolor="rgba(5,150,105,0.08)",
+        fillcolor="rgba(15,118,110,0.08)",
         name="Best so far",
         hovertemplate=(
             "Evaluation %{x:,}<br>Best %{y:,.2f} km<extra></extra>"

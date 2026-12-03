@@ -78,6 +78,11 @@ def build_layout(
                                                             "displayModeBar": True,
                                                             "displaylogo": False,
                                                             "responsive": True,
+                                                            "modeBarButtonsToRemove": [
+                                                                "select2d",
+                                                                "lasso2d",
+                                                                "autoScale2d",
+                                                            ],
                                                         },
                                                         className="route-graph",
                                                         style={"height": "100%"},
@@ -114,6 +119,11 @@ def build_layout(
                                                             "displayModeBar": True,
                                                             "displaylogo": False,
                                                             "responsive": True,
+                                                            "modeBarButtonsToRemove": [
+                                                                "select2d",
+                                                                "lasso2d",
+                                                                "autoScale2d",
+                                                            ],
                                                         },
                                                         className="convergence-graph",
                                                         style={"height": "100%"},
@@ -369,10 +379,6 @@ def _settings_panel(
                 className="panel-header",
                 children=[
                     html.H2("Experiment setup"),
-                    html.P(
-                        "Choose an algorithm, tune its parameters, "
-                        "and launch a run."
-                    ),
                 ],
             ),
             html.P(
@@ -406,8 +412,7 @@ def _settings_panel(
                         className="seed-mode-selector",
                     ),
                     html.Small(
-                        "Same every run reuses seed 42, so identical "
-                        "settings reproduce the identical search.",
+                        "Fixed seed (42) for reproducible runs.",
                         className="field-help",
                     ),
                 ],
@@ -461,13 +466,12 @@ def stat_cards(view: DashboardView) -> list[html.Div]:
     progress_text, progress_fraction = _progress_text(view)
 
     cards = [
-        _stat_card("Evaluations", evaluations, "Real algorithm evaluations"),
-        _stat_card("Elapsed", elapsed, "Wall-clock execution time"),
+        _stat_card("Evaluations", evaluations),
+        _stat_card("Elapsed", elapsed),
         _stat_card(
             "Progress",
             progress_text,
-            "Live playback position",
-            progress_fraction,
+            progress=progress_fraction,
         ),
     ]
     return cards
@@ -476,14 +480,15 @@ def stat_cards(view: DashboardView) -> list[html.Div]:
 def _stat_card(
     label: str,
     value: str,
-    meta: str,
+    meta: str | None = None,
     progress: float | None = None,
 ) -> html.Div:
     children = [
         html.Span(label, className="stat-label"),
         html.Span(value, className="stat-value"),
-        html.Span(meta, className="stat-meta"),
     ]
+    if meta:
+        children.append(html.Span(meta, className="stat-meta"))
     if progress is not None:
         children.append(
             html.Div(
@@ -568,10 +573,6 @@ def route_order_panel(
                 ],
             ),
             body,
-            html.P(
-                "Algiers is fixed at the start and end of every tour.",
-                className="route-order-note",
-            ),
         ],
     )
 
