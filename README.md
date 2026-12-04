@@ -34,8 +34,6 @@ Pick an algorithm, adjust its settings, and press Start. The map shows the best 
 | Tabu Search | Scans the neighborhood but blocks recently visited tours. |
 | Genetic Algorithm | Evolves a population with roulette-wheel selection, order crossover, and swap mutation. |
 
-All algorithms work on the same route representation and return the same result type. Simulated Annealing and Tabu Search also stop early when they stop finding improvements. The dashboard hides that setting and uses a fixed fraction of the evaluation budget.
-
 ## Using the code without the dashboard
 
 The algorithms live in `dztsp/algorithms/` and have no dependency on Dash or Plotly.
@@ -92,7 +90,3 @@ tests/         pytest suite
 scripts/       foundation verification script
 app.py         dashboard entry point
 ```
-
-## Status
-
-Phases 1, 2, 3, and 5 are implemented. Phase 4 (side-by-side comparison of several runs) and the final comparative analysis are not.
