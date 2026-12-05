@@ -143,6 +143,39 @@ def test_reports_the_best_route_only_after_the_scan_finishes(
     assert result.history[7].best_distance == pytest.approx(80.0)
 
 
+def test_reports_an_accepted_improvement_without_waiting_for_the_interval(
+    monkeypatch, five_cities, five_matrix
+):
+    initial = (1, 2, 3, 4)
+    best_neighbor = (3, 2, 1, 4)
+    calls = []
+    module = _install_fake_distance(
+        monkeypatch,
+        {
+            initial: 100.0,
+            best_neighbor: 80.0,
+        },
+        calls,
+        default=500.0,
+    )
+    updates = []
+
+    module.hill_climbing(
+        five_cities,
+        five_matrix,
+        initial_route=initial,
+        progress_interval=100,
+        report_improvements=True,
+        progress_callback=updates.append,
+    )
+
+    # The accepted route is reported on the first snapshot after the scan,
+    # not at the next progress interval.
+    assert [update.evaluation for update in updates] == [1, 8, 13]
+    assert updates[1].best_route == best_neighbor
+    assert updates[1].best_distance == pytest.approx(80.0)
+
+
 def test_selects_the_smallest_neighbor_not_the_first_improvement(
     monkeypatch, five_cities, five_matrix
 ):

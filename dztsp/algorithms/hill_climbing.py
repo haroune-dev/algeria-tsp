@@ -61,10 +61,13 @@ def hill_climbing(
         progress_callback(progress)
         last_reported_evaluation = evaluations
 
+    # A one-shot flag: after a move is accepted, the next snapshot is delivered
+    # even when it does not fall on the progress interval.
+    improvement_pending = False
+
     while True:
         best_neighbor_route: tuple[int, ...] | None = None
         best_neighbor_distance = math.inf
-        improvement_pending = False
 
         for neighbor in swap_neighbors(current_route):
             neighbor_distance = route_distance(
