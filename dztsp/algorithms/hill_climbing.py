@@ -43,16 +43,14 @@ def hill_climbing(
     started_at = time.perf_counter()
 
     current_distance = route_distance(current_route, cities, distance_matrix)
-    best_route = current_route
-    best_distance = current_distance
     evaluations += 1
 
     progress = SearchProgress(
         evaluation=evaluations,
         current_route=current_route,
         current_distance=current_distance,
-        best_route=best_route,
-        best_distance=best_distance,
+        best_route=current_route,
+        best_distance=current_distance,
     )
     history.append(progress)
     if progress_callback is not None and (
@@ -80,14 +78,15 @@ def hill_climbing(
                 best_neighbor_route = neighbor
                 best_neighbor_distance = neighbor_distance
 
-            # The winning neighbor is not promoted yet: best_* changes only
-            # after the whole neighborhood has been examined.
+            # The winning neighbor is not promoted yet: current_* changes only
+            # after the whole neighborhood has been examined, and Hill reports
+            # its current route as the best one.
             progress = SearchProgress(
                 evaluation=evaluations,
                 current_route=current_route,
                 current_distance=current_distance,
-                best_route=best_route,
-                best_distance=best_distance,
+                best_route=current_route,
+                best_distance=current_distance,
             )
             history.append(progress)
 
@@ -107,12 +106,11 @@ def hill_climbing(
         ):
             break
 
-        # Publish the accepted route as best on the next snapshot, so the
-        # dashboard never shows an unaccepted neighbor as the current best.
+        # Advance the current route only after the whole scan. The next
+        # snapshot reports it, so the dashboard never shows an unaccepted
+        # neighbor.
         current_route = best_neighbor_route
         current_distance = best_neighbor_distance
-        best_route = current_route
-        best_distance = current_distance
         improvement_pending = True
 
     # The final evaluation is reported even when it is not on an interval.
@@ -124,12 +122,12 @@ def hill_climbing(
 
     elapsed_seconds = time.perf_counter() - started_at
 
-    # At termination no strictly better neighbor was accepted.
-    assert current_route == best_route
+    # Hill Climbing only moves to strict improvements, so the current route is
+    # also the best route at termination.
     return SearchResult(
         algorithm_name="Hill Climbing (Best Improvement)",
-        best_route=best_route,
-        best_distance=best_distance,
+        best_route=current_route,
+        best_distance=current_distance,
         evaluations=evaluations,
         history=tuple(history),
         elapsed_seconds=elapsed_seconds,
