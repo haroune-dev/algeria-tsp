@@ -106,7 +106,7 @@ def test_evaluates_the_whole_neighborhood_before_accepting(
     assert result.best_distance == pytest.approx(80.0)
 
 
-def test_current_route_stays_unchanged_during_a_neighborhood_scan(
+def test_reports_the_best_route_only_after_the_scan_finishes(
     monkeypatch, five_cities, five_matrix
 ):
     initial = (1, 2, 3, 4)
@@ -128,14 +128,19 @@ def test_current_route_stays_unchanged_during_a_neighborhood_scan(
         five_cities, five_matrix, initial_route=initial
     )
 
-    # best-so-far can improve while the accepted current route is still old.
+    # The winning neighbor is not reported as best until the scan ends and
+    # the move is accepted.
     assert result.history[1].current_route == initial
-    assert result.history[1].best_route == first_neighbor
+    assert result.history[1].best_route == initial
+    assert result.history[1].best_distance == pytest.approx(100.0)
     assert result.history[2].current_route == initial
-    assert result.history[2].best_route == best_neighbor
+    assert result.history[2].best_route == initial
+    assert result.history[2].best_distance == pytest.approx(100.0)
     assert result.history[6].current_route == initial
-    assert result.history[6].best_route == best_neighbor
+    assert result.history[6].best_route == initial
     assert result.history[7].current_route == best_neighbor
+    assert result.history[7].best_route == best_neighbor
+    assert result.history[7].best_distance == pytest.approx(80.0)
 
 
 def test_selects_the_smallest_neighbor_not_the_first_improvement(
@@ -215,7 +220,7 @@ def test_equal_best_neighbor_distances_keep_the_first_neighbor(
     )
 
     assert result.best_route == first_neighbor
-    assert result.history[2].best_route == first_neighbor
+    assert result.history[-1].best_route == first_neighbor
 
 
 def test_equal_distance_neighbors_are_not_accepted(

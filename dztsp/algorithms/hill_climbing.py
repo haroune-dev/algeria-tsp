@@ -64,6 +64,7 @@ def hill_climbing(
     while True:
         best_neighbor_route: tuple[int, ...] | None = None
         best_neighbor_distance = math.inf
+        improvement_pending = False
 
         for neighbor in swap_neighbors(current_route):
             neighbor_distance = route_distance(
@@ -76,11 +77,8 @@ def hill_climbing(
                 best_neighbor_route = neighbor
                 best_neighbor_distance = neighbor_distance
 
-            improved = neighbor_distance < best_distance
-            if improved:
-                best_route = neighbor
-                best_distance = neighbor_distance
-
+            # The winning neighbor is not promoted yet: best_* changes only
+            # after the whole neighborhood has been examined.
             progress = SearchProgress(
                 evaluation=evaluations,
                 current_route=current_route,
@@ -92,10 +90,11 @@ def hill_climbing(
 
             if progress_callback is not None and (
                 evaluations % progress_interval == 0
-                or (report_improvements and improved)
+                or (report_improvements and improvement_pending)
             ):
                 progress_callback(progress)
                 last_reported_evaluation = evaluations
+            improvement_pending = False
 
         # The whole neighborhood has been examined; accept the best move only
         # when it is a strict improvement.
@@ -105,8 +104,13 @@ def hill_climbing(
         ):
             break
 
+        # Publish the accepted route as best on the next snapshot, so the
+        # dashboard never shows an unaccepted neighbor as the current best.
         current_route = best_neighbor_route
         current_distance = best_neighbor_distance
+        best_route = current_route
+        best_distance = current_distance
+        improvement_pending = True
 
     # The final evaluation is reported even when it is not on an interval.
     if (
