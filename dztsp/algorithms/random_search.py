@@ -36,20 +36,22 @@ def random_search(
     started_at = time.perf_counter()
 
     for evaluation in range(1, max_iterations + 1):
-        route = random_route(cities, rng)
-        distance = route_distance(route, cities, distance_matrix)
+        candidate_route = random_route(cities, rng)
+        candidate_distance = route_distance(
+            candidate_route, cities, distance_matrix
+        )
 
-        improved = distance < best_distance
+        improved = candidate_distance < best_distance
         if improved:
-            best_distance = distance
-            best_route = route
+            best_distance = candidate_distance
+            best_route = candidate_route
 
         assert best_route is not None
 
         progress = SearchProgress(
             evaluation=evaluation,
-            current_route=route,
-            current_distance=distance,
+            current_route=candidate_route,
+            current_distance=candidate_distance,
             best_route=best_route,
             best_distance=best_distance,
         )
